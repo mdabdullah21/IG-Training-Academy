@@ -67,6 +67,12 @@ function mdv_render_global_overlays() {
 		</div>
 	</dialog>
 
+	<?php
+	// When the Softvence AI Chat plugin is switched on, it replaces this built-in assistant.
+	if ( function_exists( 'svchat_is_active' ) && svchat_is_active() ) {
+		return;
+	}
+	?>
 	<!-- Floating Bottom-Right Circular Training Assistant & WhatsApp Buttons -->
 	<div class="mdv-floating-dock">
 		<div id="mdv-ai-drawer" class="mdv-ai-drawer" hidden>

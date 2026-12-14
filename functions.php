@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MDV_THEME_VERSION', '1.4.0' );
+define( 'MDV_THEME_VERSION', '1.5.0' );
 define( 'MDV_THEME_DIR', get_template_directory() );
 define( 'MDV_THEME_URI', get_template_directory_uri() );
 
@@ -67,6 +67,7 @@ function mdv_safety_enqueue_assets() {
 	wp_enqueue_style( 'mdv-safety-components', MDV_THEME_URI . '/assets/css/components.css', array( 'mdv-safety-style' ), $ver( 'assets/css/components.css' ) );
 
 	wp_enqueue_script( 'mdv-safety-main', MDV_THEME_URI . '/assets/js/theme.js', array(), $ver( 'assets/js/theme.js' ), true );
+	wp_enqueue_script( 'mdv-safety-select', MDV_THEME_URI . '/assets/js/select.js', array(), $ver( 'assets/js/select.js' ), true );
 	wp_enqueue_script( 'mdv-safety-player', MDV_THEME_URI . '/assets/js/course-player.js', array(), $ver( 'assets/js/course-player.js' ), true );
 
 	$stripe_pk = get_option( 'mdv_stripe_publishable_key', '' );

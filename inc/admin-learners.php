@@ -55,6 +55,7 @@ function mdv_render_admin_learners_page() {
 	$base  = admin_url( 'admin.php?page=mdv-learners' );
 	?>
 	<div class="wrap igov">
+		<hr class="wp-header-end" style="display:none">
 		<?php mdv_igov_styles(); ?>
 		<section class="igov-hero" style="grid-template-columns:1fr;">
 			<div>
@@ -137,6 +138,7 @@ function mdv_render_admin_learner_detail( $u ) {
 	$circ      = 2 * M_PI * 62;
 	?>
 	<div class="wrap igov">
+		<hr class="wp-header-end" style="display:none">
 		<?php mdv_igov_styles(); ?>
 		<p style="margin:10px 0 0;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=mdv-learners' ) ); ?>">← <?php esc_html_e( 'All learners & members', 'mdv-safety' ); ?></a></p>
 

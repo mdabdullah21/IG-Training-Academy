@@ -24,7 +24,7 @@ function mdv_launch_checks() {
 
 	$smtp_plugins = array( 'wp-mail-smtp/wp_mail_smtp.php', 'fluent-smtp/fluent-smtp.php', 'post-smtp/postman-smtp.php', 'easy-wp-smtp/easy-wp-smtp.php', 'smtp-mailer/main.php' );
 	$active       = (array) get_option( 'active_plugins', array() );
-	$has_smtp     = (bool) array_intersect( $smtp_plugins, $active );
+	$has_smtp     = (bool) array_intersect( $smtp_plugins, $active ) || ( function_exists( 'svsmtp_is_configured' ) && svsmtp_is_configured() );
 
 	return array(
 		array( ! empty( $secret ) && ! empty( $public ), __( 'Stripe secret & publishable keys entered', 'mdv-safety' ), __( 'Without keys, customers cannot pay (only admins can make test bookings).', 'mdv-safety' ), $settings ),
@@ -38,7 +38,7 @@ function mdv_launch_checks() {
 		array( 0 === strpos( home_url(), 'https://' ), __( 'Site uses HTTPS (SSL)', 'mdv-safety' ), __( 'Stripe and Google Pay require HTTPS on the live domain.', 'mdv-safety' ), admin_url( 'options-general.php' ) ),
 		array( '' !== (string) get_option( 'permalink_structure' ), __( 'Pretty permalinks enabled', 'mdv-safety' ), __( 'Settings → Permalinks → "Post name".', 'mdv-safety' ), admin_url( 'options-permalink.php' ) ),
 		array( '1' === (string) get_option( 'blog_public' ), __( 'Search engines allowed to index the site', 'mdv-safety' ), __( 'Settings → Reading → untick "Discourage search engines" on launch.', 'mdv-safety' ), admin_url( 'options-reading.php' ) ),
-		array( $has_smtp, __( 'SMTP email plugin active (receipts & invitations get delivered)', 'mdv-safety' ), __( 'Install WP Mail SMTP or FluentSMTP and connect the academy mailbox.', 'mdv-safety' ), admin_url( 'plugin-install.php?s=smtp&tab=search' ) ),
+		array( $has_smtp, __( 'SMTP email plugin active (receipts & invitations get delivered)', 'mdv-safety' ), __( 'Install Softvence SMTP Mailer (or WP Mail SMTP / FluentSMTP), switch it on and send a test email.', 'mdv-safety' ), admin_url( 'plugin-install.php?s=smtp&tab=search' ) ),
 	);
 }
 

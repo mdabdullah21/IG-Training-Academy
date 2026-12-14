@@ -190,6 +190,31 @@ function mdv_igov_styles() {
 			.igov-links a:hover{border-color:#c9d3f5;background:#f5f8ff}
 			.igov-links small{color:var(--muted);font-weight:500}
 			.igov-empty{margin:0;padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);font-size:13px}
+			/* Phones & tablets */
+			.igov,.igov *{box-sizing:border-box}
+			.igov-hero>*,.igov-grid>*,.igov-kpis>*{min-width:0}
+			@media(max-width:782px){
+				.wrap.igov{margin-right:10px}
+				.igov-hero{grid-template-columns:1fr!important;padding:22px 20px!important;gap:18px!important}
+				.igov-hero h1{font-size:24px!important;line-height:1.2!important}
+				.igov-ring{justify-self:start;transform:scale(.85);transform-origin:left center;margin:-10px 0}
+				.igov-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+				.igov-actions .igov-btn{justify-content:center;white-space:nowrap}
+				.igov-actions .igov-btn:first-child{grid-column:1/-1}
+				.igov-stats3{grid-template-columns:1fr!important}
+				.igov-card{padding:16px!important}
+			}
+			@media(max-width:600px){
+				.igov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+				.igov-kpi{padding:14px!important}
+				.igov-value{font-size:20px!important;overflow-wrap:anywhere}
+				.igov-table thead{display:none}
+				.igov-table,.igov-table tbody,.igov-table tr,.igov-table td{display:block;width:100%}
+				.igov-table tr{padding:10px 0;border-bottom:1px solid var(--line)}
+				.igov-table td{border:0!important;padding:2px 0!important;text-align:left!important}
+				.igov-table td:empty{display:none}
+				.igov-setup-row{grid-template-columns:1fr 70px 36px!important}
+			}
 		</style>
 	<?php
 }
@@ -295,6 +320,7 @@ function mdv_render_admin_overview_page() {
 	};
 	?>
 	<div class="wrap igov">
+		<hr class="wp-header-end" style="display:none">
 		<?php mdv_igov_styles(); ?>
 
 		<section class="igov-hero">

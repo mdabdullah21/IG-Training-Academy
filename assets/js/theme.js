@@ -36,11 +36,20 @@
   var mobileBtn = document.getElementById('mdv-mobile-menu-btn');
   var mobileDrawer = document.getElementById('mdv-mobile-drawer');
   if (mobileBtn && mobileDrawer) {
-    mobileBtn.addEventListener('click', function () {
-      var open = mobileDrawer.classList.toggle('is-open');
-      mobileDrawer.hidden = !open;
+    var setMenu = function (open) {
+      mobileDrawer.hidden = false;
+      requestAnimationFrame(function () { mobileDrawer.classList.toggle('is-open', open); });
+      if (!open) setTimeout(function () { if (!mobileDrawer.classList.contains('is-open')) mobileDrawer.hidden = true; }, 260);
+      mobileBtn.classList.toggle('is-open', open);
       mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
+      mobileBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      var lbl = mobileBtn.querySelector('.mdv-burger-label');
+      if (lbl) lbl.textContent = open ? 'Close' : 'Menu';
+    };
+    mobileBtn.addEventListener('click', function () { setMenu(!mobileDrawer.classList.contains('is-open')); });
+    mobileDrawer.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mobileDrawer.classList.contains('is-open')) { setMenu(false); mobileBtn.focus(); } });
+    document.addEventListener('click', function (e) { if (mobileDrawer.classList.contains('is-open') && !mobileDrawer.contains(e.target) && !mobileBtn.contains(e.target)) setMenu(false); });
   }
 
   // Native <dialog> light-dismiss fallback for browsers without closedby="any"
@@ -716,3 +725,43 @@
     return false;
   };
 })();
+
+// ---------------------------------------------------------------
+// Responsive helpers: collapsible course filters, sticky "Book now" bar
+// ---------------------------------------------------------------
+(function () {
+  var side = document.querySelector('.ig-filter-sidebar');
+  if (side) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mdv-btn mdv-btn-outline ig-filter-toggle';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span>Filters</span>';
+    side.parentNode.insertBefore(btn, side);
+    side.classList.add('is-collapsed');
+    btn.addEventListener('click', function () {
+      var open = side.classList.toggle('is-collapsed') === false;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('span').textContent = open ? 'Hide filters' : 'Filters';
+    });
+  }
+  var bar = document.getElementById('ig-mobile-book');
+  var widget = document.getElementById('ig-single-booking-widget');
+  if (bar && widget && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      bar.classList.toggle('is-hidden', entries[0].isIntersecting);
+    }, { threshold: 0.15 }).observe(widget);
+    bar.querySelector('a').addEventListener('click', function (e) {
+      e.preventDefault();
+      widget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+})();
+
+// Label every dashboard table cell with its column name (used by the phone card layout).
+document.querySelectorAll('.ig-dash-table').forEach(function (t) {
+  var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+  t.querySelectorAll('tbody tr').forEach(function (tr) {
+    Array.prototype.forEach.call(tr.children, function (td, i) { if (!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i] || ''); });
+  });
+});

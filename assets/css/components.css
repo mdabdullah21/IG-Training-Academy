@@ -1251,7 +1251,7 @@
    ========================================================= */
 .mdv-two-col {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 
@@ -1415,6 +1415,7 @@
 
 .ig-fab-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.65rem;
 }
@@ -1879,3 +1880,292 @@ details[open] > *:not(summary) { animation: igFadeUp 0.3s var(--ig-ease) both; }
 .ig-dash-main, .ig-dash-panelset, .ig-dash-main > section, .ig-dash-panelset > section, .ig-dash-table-wrap { min-width: 0; max-width: 100%; }
 .ig-dash-table-wrap { -webkit-overflow-scrolling: touch; }
 .ig-dash-wrap { overflow-x: clip; }
+
+/* ==========================================================================
+   Responsive fixes (phones 320–480px, tablets 768–1023px)
+   ========================================================================== */
+img, video, iframe, svg { max-width: 100%; }
+.mdv-single-layout { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1023px) { .ig-archive-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1024px) { .ig-archive-layout { grid-template-columns: 260px minmax(0, 1fr); } }
+.mdv-single-layout > *, .ig-archive-layout > *, .ig-course-main > *, .ig-hero-grid > * { min-width: 0; }
+@media (min-width: 1024px) { .mdv-single-layout { grid-template-columns: minmax(0, 1fr) 24rem; } }
+
+/* Very small phones: a little less side padding, no fixed widths. */
+@media (max-width: 380px) {
+  .mdv-container { padding-left: 1rem !important; padding-right: 1rem !important; }
+  .ig-subscribe-row { flex-wrap: wrap; max-width: 100%; }
+  .ig-subscribe-row .mdv-btn, .ig-subscribe-row button { width: 100%; }
+  h1, .ig-page-hero-title, .ig-course-title { overflow-wrap: anywhere; }
+}
+
+/* Phones: full-width call-to-action buttons. */
+@media (max-width: 640px) {
+  .ig-section .mdv-container > div[style*="flex-wrap:wrap"] > .mdv-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* Floating chat/WhatsApp buttons: smaller on phones, visible on dark footer, never covering the footer's last lines. */
+.ig-fab-ai { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 10px 25px -8px rgba(0,0,0,.35); }
+@media (max-width: 767px) {
+  .mdv-floating-dock { right: 0.75rem; bottom: 0.75rem; }
+  .ig-fab { width: 2.75rem !important; height: 2.75rem !important; }
+  .ig-fab svg { width: 1.15rem; height: 1.15rem; }
+  .mdv-site-footer { padding-bottom: 7.5rem; }
+  .mdv-site-footer a { display: inline-block; padding: 0.2rem 0; }
+}
+
+/* Courses page: filters fold into a "Filters" button on phones/tablets. */
+.ig-filter-toggle { display: none; }
+@media (max-width: 1023px) {
+  .ig-filter-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; margin-bottom: 1rem; }
+  .ig-filter-sidebar.is-collapsed { display: none; }
+  .ig-filter-sidebar { position: static !important; }
+}
+
+/* Course page: sticky "Book" bar on phones/tablets so booking isn't buried at the bottom. */
+.ig-mobile-book { display: none; }
+@media (max-width: 1023px) {
+  .ig-mobile-book {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+    padding: 0.75rem 4.25rem 0.75rem 1rem; background: #fff; border-top: 1px solid var(--ig-border);
+    box-shadow: 0 -8px 24px -12px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .ig-mobile-book.is-hidden { transform: translateY(110%); }
+  .ig-mobile-book strong { font-size: 1.25rem; color: var(--ig-navy); font-variant-numeric: tabular-nums; }
+  .ig-mobile-book small { display: block; font-size: 0.75rem; color: var(--ig-muted-fg); }
+  body.single-hs_course .mdv-floating-dock { bottom: 5rem; }
+  body.single-hs_course .mdv-site-footer { padding-bottom: 11rem; }
+}
+
+/* Dashboards on phones: two stat cards per row, tidy tab strip, no clipped text. */
+@media (max-width: 639px) {
+  .ig-dash-stats, .ig-dash-stats.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .ig-dash-stats > * { padding: 1rem !important; }
+  .ig-dash-stats .ig-dash-stat-value { font-size: 1.5rem; }
+  .ig-dash-stats .ig-dash-stat-label { font-size: 0.75rem; }
+  .ig-dash-hero { padding: 1.25rem; }
+  .ig-dash-h1 { font-size: 1.5rem; }
+  .ig-dash-row { flex-wrap: wrap; }
+  .ig-dash-row-main, .ig-dash-row-title { min-width: 0; overflow-wrap: anywhere; }
+  .ig-dash-main { padding-bottom: 4rem; }
+}
+.ig-dash-nav { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ig-dash-nav::-webkit-scrollbar { display: none; }
+
+/* Tablets: two-column cards instead of one long column. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ig-why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) { .ig-formats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+@media (max-width: 699px) { .ig-format-card { aspect-ratio: auto !important; min-height: 320px; } }
+@media (min-width: 700px) and (max-width: 1023px) { .ig-format-card { aspect-ratio: auto !important; min-height: 360px; padding: 1.25rem; } }
+/* Home "for businesses" block: card and list never wider than the phone. */
+.ig-team-card, .ig-team-card * , .ig-business-grid > * { min-width: 0; }
+@media (max-width: 380px) {
+  .ig-team-card { padding: 1rem; }
+  .ig-team-row { flex-wrap: wrap; gap: 0.5rem; }
+  .ig-check-list li, .ig-team-card li { overflow-wrap: anywhere; }
+}
+.mdv-two-col > * { min-width: 0; }
+/* Dashboard tabs on phones/tablets: wrap onto rows so every tab is visible (no hidden sideways scroll). */
+@media (max-width: 1023px) {
+  .ig-dash-nav { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.4rem; overflow: visible; }
+  .ig-dash-nav a, .ig-dash-nav button { justify-content: flex-start; padding: 0.6rem 0.75rem; font-size: 0.85rem; white-space: normal; background: var(--ig-muted, #f3f4f6); }
+  .ig-dash-nav a.is-active, .ig-dash-nav button.is-active { background: var(--ig-navy); }
+}
+@media (max-width: 400px) {
+  .ig-dash-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Dashboard tables on phones: each row becomes a small card, every column labelled — nothing hidden off the right side. */
+@media (max-width: 767px) {
+  .ig-dash-table-wrap { overflow: visible; }
+  .ig-dash-table thead { display: none; }
+  .ig-dash-table, .ig-dash-table tbody, .ig-dash-table tr, .ig-dash-table td { display: block; width: 100%; }
+  .ig-dash-table tr { border: 1px solid var(--ig-border); border-radius: 0.9rem; padding: 0.75rem 0.9rem; margin-bottom: 0.65rem; background: #fff; }
+  .ig-dash-table td { border: 0 !important; padding: 0.3rem 0 !important; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; text-align: right; min-width: 0; }
+  .ig-dash-table td::before { content: attr(data-label); flex: none; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ig-muted-fg); text-align: left; }
+  .ig-dash-table td[data-label=""]::before { content: none; }
+  .ig-dash-table td:first-child { display: block; text-align: left; padding-bottom: 0.5rem !important; margin-bottom: 0.25rem; border-bottom: 1px solid var(--ig-border) !important; }
+  .ig-dash-table td:first-child::before { content: none; }
+  .ig-dash-table td > * { min-width: 0; }
+  .ig-dash-table td .ig-dash-progress-cell { width: 9rem !important; }
+  .ig-dash-table td:empty { display: none; }
+}
+
+/* Mobile menu button: soft pill with "Menu" label; the three lines turn into an X when open. */
+.mdv-mobile-toggle {
+  width: auto !important; height: 2.6rem !important; gap: 0.55rem; padding: 0 0.95rem 0 0.85rem;
+  border-radius: 9999px !important; border: 1px solid var(--ig-border) !important;
+  background: #fff !important; color: var(--ig-navy); font: inherit; font-size: 0.85rem; font-weight: 600;
+  box-shadow: 0 4px 14px -8px rgba(13, 27, 76, .35);
+  transition: background .25s, color .25s, border-color .25s, box-shadow .25s;
+}
+.mdv-mobile-toggle:hover { border-color: var(--ig-navy) !important; }
+.mdv-mobile-toggle:focus-visible { outline: 3px solid var(--ig-gold); outline-offset: 2px; }
+.mdv-mobile-toggle.is-open { background: var(--ig-navy) !important; color: #fff; border-color: var(--ig-navy) !important; }
+.mdv-burger { position: relative; width: 18px; height: 12px; display: inline-block; }
+.mdv-burger span { position: absolute; left: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform .3s cubic-bezier(.22,1,.36,1), opacity .2s, width .3s, top .3s; }
+.mdv-burger span:nth-child(1) { top: 0; width: 18px; }
+.mdv-burger span:nth-child(2) { top: 5px; width: 12px; }
+.mdv-burger span:nth-child(3) { top: 10px; width: 15px; }
+.mdv-mobile-toggle:hover .mdv-burger span { width: 18px; }
+.mdv-mobile-toggle.is-open .mdv-burger span:nth-child(1) { top: 5px; width: 18px; transform: rotate(45deg); }
+.mdv-mobile-toggle.is-open .mdv-burger span:nth-child(2) { opacity: 0; }
+.mdv-mobile-toggle.is-open .mdv-burger span:nth-child(3) { top: 5px; width: 18px; transform: rotate(-45deg); }
+@media (max-width: 340px) { .mdv-burger-label { display: none; } .mdv-mobile-toggle { padding: 0 0.75rem; } }
+
+/* Drawer slides down smoothly. */
+.mdv-mobile-drawer { display: block !important; max-height: 0; overflow: hidden; opacity: 0; padding-top: 0 !important; padding-bottom: 0 !important; transition: max-height .35s cubic-bezier(.22,1,.36,1), opacity .25s, padding .35s; }
+.mdv-mobile-drawer[hidden] { display: none !important; }
+.mdv-mobile-drawer.is-open { max-height: 80vh; overflow-y: auto; opacity: 1; padding-top: 1rem !important; padding-bottom: 1.5rem !important; }
+@media (min-width: 1024px) { .mdv-mobile-drawer, .mdv-mobile-drawer.is-open { display: none !important; } }
+/* Dashboard profile card: name and email get the full width; buttons sit on their own row and never squeeze the name. */
+.ig-profile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--ig-border); border-radius: var(--ig-radius-2xl, 1.25rem); padding: 1.1rem 1.25rem; }
+.ig-profile-who { display: flex; align-items: center; gap: 0.85rem; min-width: 0; flex: 1 1 16rem; }
+.ig-profile-who .ig-dash-avatar { flex: none; }
+.ig-profile-text { min-width: 0; }
+.ig-profile-name { margin: 0; font-weight: 700; color: var(--ig-navy); font-size: 1rem; line-height: 1.3; overflow-wrap: break-word; }
+.ig-profile-mail { margin: 0.2rem 0 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--ig-muted-fg); min-width: 0; }
+.ig-profile-mail svg { flex: none; width: 1rem; height: 1rem; }
+.ig-profile-mail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig-profile-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 520px) {
+  .ig-profile { padding: 1rem; }
+  .ig-profile-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .ig-profile-actions .mdv-btn { justify-content: center; }
+}
+
+/* ==========================================================================
+   Custom dropdowns (assets/js/select.js)
+   ========================================================================== */
+.ig-select { position: relative; display: block; width: 100%; min-width: 0; }
+.ig-select-native { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; opacity: 0 !important; pointer-events: none !important; margin: 0 !important; }
+.ig-select-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; width: 100%;
+  min-height: 2.75rem; padding: 0.6rem 0.85rem 0.6rem 1rem; text-align: left; cursor: pointer;
+  font: inherit; font-size: 0.925rem; line-height: 1.3; color: var(--ig-fg, #0f172a);
+  background: #fff; border: 1px solid var(--ig-border); border-radius: var(--ig-radius-xl, 0.9rem);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.ig-select-btn:hover { border-color: color-mix(in srgb, var(--ig-navy) 35%, var(--ig-border)); }
+.ig-select-btn:focus-visible, .ig-select.is-open .ig-select-btn { outline: none; border-color: var(--ig-primary, #1d3fbf); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-primary, #1d3fbf) 14%, transparent); }
+.ig-select-btn:disabled { opacity: .55; cursor: not-allowed; }
+.ig-select-btn.is-placeholder .ig-select-value { color: var(--ig-muted-fg); }
+.ig-select.is-invalid .ig-select-btn { border-color: #dc2626; }
+.ig-select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig-select-chev { display: inline-flex; color: var(--ig-muted-fg); transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.ig-select.is-open .ig-select-chev { transform: rotate(180deg); color: var(--ig-primary, #1d3fbf); }
+
+.ig-select-list {
+  position: absolute; z-index: 80; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+  max-height: 16rem; overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; border: 1px solid var(--ig-border); border-radius: var(--ig-radius-xl, 0.9rem);
+  box-shadow: 0 18px 40px -12px rgba(13, 27, 76, .28), 0 2px 6px rgba(13, 27, 76, .06);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top center;
+  transition: opacity .18s ease, transform .22s cubic-bezier(.22,1,.36,1), visibility 0s linear .22s;
+}
+.ig-select.is-up .ig-select-list { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; transform: translateY(6px) scale(.98); }
+.ig-select.is-open .ig-select-list { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.ig-select-list:focus { outline: none; }
+.ig-select-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.6rem 0.75rem; border-radius: 0.6rem; cursor: pointer; font-size: 0.9rem; color: var(--ig-fg, #0f172a);
+}
+.ig-select-opt span { min-width: 0; overflow-wrap: anywhere; }
+.ig-select-opt svg { flex: none; opacity: 0; color: var(--ig-primary, #1d3fbf); }
+.ig-select-opt.is-active { background: var(--ig-secondary, #f1f5fb); }
+.ig-select-opt[aria-selected="true"] { font-weight: 600; color: var(--ig-navy); }
+.ig-select-opt[aria-selected="true"] svg { opacity: 1; }
+.ig-select-opt.is-disabled { opacity: .45; cursor: not-allowed; }
+.ig-select-list::-webkit-scrollbar { width: 8px; }
+.ig-select-list::-webkit-scrollbar-thumb { background: var(--ig-border); border-radius: 8px; }
+
+/* Inside dark areas and compact toolbars. */
+.ig-select-compact .ig-select-btn, select.ig-btn-sm + .ig-select-btn { min-height: 2.25rem; padding-top: 0.35rem; padding-bottom: 0.35rem; font-size: 0.85rem; }
+@media (max-width: 640px) { .ig-select-list { max-height: 50vh; } .ig-select-opt { padding: 0.75rem; } }
+
+/* ==========================================================================
+   Tablets in landscape & small laptops (900–1023px): use the desktop layouts
+   instead of the phone ones. Desktop (1024px+) is unchanged.
+   ========================================================================== */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .ig-hero-grid { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .ig-hero-wrap { padding: 3.5rem 0 5.5rem; }
+  .mdv-course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ig-archive-layout { grid-template-columns: 230px minmax(0, 1fr); align-items: start; }
+  .ig-archive-layout .mdv-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig-filter-toggle { display: none !important; }
+  .ig-filter-sidebar, .ig-filter-sidebar.is-collapsed { display: block !important; position: sticky !important; top: 6rem; }
+  .mdv-single-layout { grid-template-columns: minmax(0, 1fr) 19rem; gap: 2rem; }
+  .ig-course-aside { position: sticky; top: 6rem; height: fit-content; }
+  .ig-mobile-book { display: none !important; }
+  body.single-hs_course .mdv-floating-dock { bottom: 1.25rem; }
+  .ig-about-story, .ig-founders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig-contact-grid { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
+  .mdv-player-grid { grid-template-columns: 1.6fr 1fr; }
+  .mdv-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Dashboards: sidebar on the left like desktop. */
+  .ig-dash-grid { grid-template-columns: 13.5rem minmax(0, 1fr); }
+  .ig-dash-side { position: sticky; top: 6rem; }
+  .ig-dash-nav { display: flex !important; flex-direction: column; }
+  .ig-dash-nav a, .ig-dash-nav button { background: none; }
+  .ig-dash-nav a.is-active, .ig-dash-nav button.is-active { background: var(--ig-navy); }
+  .ig-dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Desktop menu from 960px (fits logo, 5 links and 2 buttons). */
+@media (min-width: 960px) and (max-width: 1023px) {
+  .mdv-nav, .mdv-header-actions { display: flex !important; }
+  .mdv-nav { gap: 1.1rem; }
+  .mdv-nav a { font-size: 0.85rem; }
+  .mdv-header-actions .mdv-btn { padding-left: 0.9rem; padding-right: 0.9rem; font-size: 0.8rem; }
+  .mdv-mobile-toggle, .mdv-mobile-drawer, .mdv-mobile-drawer.is-open { display: none !important; }
+}
+
+/* Small laptops (1024–1279px): a little more breathing room. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ig-archive-layout { grid-template-columns: 240px minmax(0, 1fr); }
+  .ig-archive-layout .mdv-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mdv-single-layout { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .ig-dash-grid { grid-template-columns: 14rem minmax(0, 1fr); }
+}
+
+/* Floating chat buttons never cover the footer's bottom links. */
+.mdv-footer-bottom { padding-right: 4.5rem; }
+@media (max-width: 767px) { .mdv-footer-bottom { padding-right: 0; } }
+
+/* Home hero on tablets held upright (600–899px): wide landscape photo across the full width instead of a tall narrow one with empty sides. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .ig-hero-grid { gap: 2rem; }
+  .ig-hero-media-wrap { max-width: none; }
+  .ig-hero-media { aspect-ratio: 16 / 9 !important; border-radius: 1.75rem; }
+  .ig-hero-media img { object-position: center 35%; }
+  .ig-hero-sub { max-width: 40rem; }
+  .ig-hero-stats { max-width: none; }
+}
+
+/* Dropdown lists are as wide as their longest option (not squeezed to the button), options stay on one line. */
+.ig-select-list { right: auto; min-width: 100%; width: max-content; max-width: min(22rem, calc(100vw - 2rem)); }
+.ig-select-opt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-select.is-align-right .ig-select-list { left: auto; right: 0; }
+
+/* Home course search on tablets: search box on its own row, the two dropdowns and the button share the next row. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .ig-search-bar { grid-template-columns: 1fr 1fr auto; }
+  .ig-search-bar > :first-child { grid-column: 1 / -1; }
+}
+/* Open dropdown list floats above everything. */
+.ig-select-list.is-floating { position: fixed; right: auto; bottom: auto; z-index: 2147482000; opacity: 0; visibility: visible; transform: translateY(-6px) scale(.98); transition: opacity .18s ease, transform .22s cubic-bezier(.22,1,.36,1); }
+.ig-select-list.is-floating.is-up { transform-origin: bottom center; transform: translateY(6px) scale(.98); }
+.ig-select-list.is-floating.is-shown { opacity: 1; transform: none; }
+/* Dropdowns inside forms match the text boxes next to them exactly (height, corners, text size). */
+.ig-select.is-field .ig-select-btn { min-height: 0; padding: 0.65rem 0.9rem; border-color: var(--ig-input); border-radius: var(--ig-radius); background: var(--ig-bg); font-size: 0.9rem; line-height: 1.285rem; font-weight: 400; box-shadow: none; }
+.ig-select.is-field .ig-select-chev svg { width: 16px; height: 16px; }
+
+/* Related courses: each card at least ~17rem wide, so text and buttons never get cut off. */
+.ig-related-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) !important; }
+/* Course card footer: price and button wrap onto two lines instead of the button being cut. */
+.mdv-course-footer { flex-wrap: wrap; gap: 0.6rem; }
+.mdv-course-footer .mdv-btn { white-space: nowrap; flex-shrink: 0; }

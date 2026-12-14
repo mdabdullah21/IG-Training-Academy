@@ -635,12 +635,15 @@ function mdv_dash_profile_panel( $user ) {
 	ob_start();
 	echo mdv_dash_panel_open( __( 'Profile', 'mdv-safety' ) );
 	?>
-	<div class="ig-dash-list">
-		<div class="ig-dash-row">
-			<div class="ig-dash-row-main">
-				<p class="ig-dash-row-title"><?php echo esc_html( $user->display_name ); ?></p>
-				<p class="ig-dash-row-meta"><?php echo mdv_icon( 'mail' ); ?><span><?php echo esc_html( $user->user_email ); ?></span></p>
+	<div class="ig-profile">
+		<div class="ig-profile-who">
+			<span class="ig-dash-avatar"><?php echo esc_html( mdv_dash_initials( $user->display_name ) ); ?></span>
+			<div class="ig-profile-text">
+				<p class="ig-profile-name"><?php echo esc_html( $user->display_name ); ?></p>
+				<p class="ig-profile-mail"><?php echo mdv_icon( 'mail' ); ?><span><?php echo esc_html( $user->user_email ); ?></span></p>
 			</div>
+		</div>
+		<div class="ig-profile-actions">
 			<a class="mdv-btn mdv-btn-outline ig-btn-sm" href="<?php echo esc_url( wp_lostpassword_url( get_permalink() ) ); ?>"><?php esc_html_e( 'Change password', 'mdv-safety' ); ?></a>
 			<a class="mdv-btn mdv-btn-outline ig-btn-sm" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Sign out', 'mdv-safety' ); ?></a>
 		</div>

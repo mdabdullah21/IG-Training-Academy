@@ -71,7 +71,8 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 			</div>
 
 			<button type="button" id="mdv-mobile-menu-btn" class="mdv-mobile-toggle" aria-expanded="false" aria-controls="mdv-mobile-drawer" aria-label="<?php esc_attr_e( 'Open menu', 'mdv-safety' ); ?>">
-				<?php echo mdv_icon( 'menu' ); ?>
+				<span class="mdv-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+				<span class="mdv-burger-label"><?php esc_html_e( 'Menu', 'mdv-safety' ); ?></span>
 			</button>
 		</div>
 

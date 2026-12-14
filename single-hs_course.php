@@ -170,6 +170,10 @@ while ( have_posts() ) :
 					</section>
 				</div>
 
+				<div class="ig-mobile-book" id="ig-mobile-book">
+					<div><strong><?php echo $price > 0 ? esc_html( mdv_currency_symbol() . intval( $price ) ) : esc_html__( 'Price on request', 'mdv-safety' ); ?></strong><small><?php esc_html_e( 'per person', 'mdv-safety' ); ?></small></div>
+					<a href="#ig-single-booking-widget" class="mdv-btn mdv-btn-gold"><?php esc_html_e( 'Book now', 'mdv-safety' ); ?></a>
+				</div>
 				<aside class="ig-course-aside">
 					<div class="ig-card-surface" style="padding:1.5rem;" id="ig-single-booking-widget" data-unit-price="<?php echo esc_attr( $price ); ?>">
 						<div style="display:flex;align-items:baseline;gap:0.4rem;margin-bottom:0.85rem;">

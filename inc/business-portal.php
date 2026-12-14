@@ -203,6 +203,11 @@ function mdv_render_business_portal( $args = array() ) {
 
 	<section class="ig-section">
 		<div class="mdv-container">
+			<div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:2.5rem;">
+				<a href="<?php echo esc_url( $is_logged_in ? mdv_account_url_for_user( $current_user ) : add_query_arg( 'tab', 'business', home_url( '/login/' ) ) ); ?>" class="mdv-btn mdv-btn-primary"><?php echo esc_html( $a['cta1_text'] ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/business/' ) ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta2_text'] ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta3_text'] ); ?></a>
+			</div>
 			<div class="ig-why-grid" style="gap:1.25rem;">
 				<?php foreach ( $a['features'] as $feat ) : ?>
 					<div class="ig-card-surface ig-why-card">
@@ -211,11 +216,6 @@ function mdv_render_business_portal( $args = array() ) {
 						<p class="ig-feature-desc"><?php echo esc_html( $feat['desc'] ?? '' ); ?></p>
 					</div>
 				<?php endforeach; ?>
-			</div>
-			<div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:3.5rem;">
-				<a href="<?php echo esc_url( $is_logged_in ? mdv_account_url_for_user( $current_user ) : add_query_arg( 'tab', 'business', home_url( '/login/' ) ) ); ?>" class="mdv-btn mdv-btn-primary"><?php echo esc_html( $a['cta1_text'] ); ?></a>
-				<a href="<?php echo esc_url( home_url( '/business/' ) ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta2_text'] ); ?></a>
-				<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta3_text'] ); ?></a>
 			</div>
 		</div>
 	</section>
