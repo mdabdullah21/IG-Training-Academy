@@ -1,0 +1,33 @@
+/* I&G course editor: tidy, card-based "Course details" box. */
+#mdv_course_details .inside { margin: 0; padding: 0; }
+#mdv_course_details .postbox-header h2 { font-size: 15px; }
+.mdvc { --mdvc-navy: #0f1b4c; --mdvc-blue: #2341c8; --mdvc-line: #e3e7ef; --mdvc-soft: #f6f8fc; --mdvc-muted: #5b6478; }
+.mdvc-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px 0; background: var(--mdvc-soft); border-bottom: 1px solid var(--mdvc-line); }
+.mdvc-tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: none; color: var(--mdvc-muted); font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: -1px; }
+.mdvc-tab .dashicons { font-size: 17px; width: 17px; height: 17px; }
+.mdvc-tab:hover { color: var(--mdvc-navy); }
+.mdvc-tab.is-active { background: #fff; color: var(--mdvc-navy); border-color: var(--mdvc-line); }
+.mdvc-tab.is-active .dashicons { color: var(--mdvc-blue); }
+.mdvc-tab:focus-visible { outline: 2px solid var(--mdvc-blue); outline-offset: -2px; }
+.mdvc-panel { padding: 20px 22px 24px; }
+.mdvc-panel[hidden] { display: none; }
+.mdvc-intro { margin: 0 0 18px; color: var(--mdvc-muted); font-size: 13px; max-width: 760px; }
+.mdvc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 20px; }
+.mdvc-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.mdvc-grid .mdvc-field { margin-bottom: 0; }
+.mdvc-field > span:first-child { font-weight: 600; color: var(--mdvc-navy); font-size: 13px; }
+.mdvc-field > span small, .mdvc-field > small { font-weight: 400; color: var(--mdvc-muted); font-size: 12px; }
+.mdvc-field input[type=text], .mdvc-field input[type=url], .mdvc-field input[type=number], .mdvc-field select, .mdvc-field textarea {
+  width: 100%; max-width: none; min-height: 40px; padding: 8px 12px; border: 1px solid #cfd5e2; border-radius: 10px; background: #fff; font-size: 14px; box-shadow: none;
+}
+.mdvc-field textarea { line-height: 1.6; }
+.mdvc-field input:focus, .mdvc-field select:focus, .mdvc-field textarea:focus { border-color: var(--mdvc-blue); box-shadow: 0 0 0 3px rgba(35, 65, 200, .14); outline: none; }
+.mdvc-prefix { position: relative; display: block; }
+.mdvc-prefix em { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--mdvc-muted); font-weight: 600; }
+.mdvc-prefix input { padding-left: 28px !important; }
+.mdvc-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: var(--mdvc-soft); border: 1px solid var(--mdvc-line); font-size: 13px; color: var(--mdvc-muted); }
+.mdvc-note strong { display: block; color: var(--mdvc-navy); margin-bottom: 2px; }
+.mdvc-note .dashicons { color: var(--mdvc-blue); margin-top: 1px; }
+.mdvc[data-format="face_to_face"] .mdvc-online-only, .mdvc[data-format="pre_recorded"] .mdvc-online-only { display: none; }
+.mdvc[data-format="pre_recorded"] .mdvc-tab[data-tab="sessions"] { opacity: .55; }
+@media (max-width: 782px) { .mdvc-tab { padding: 9px 10px; font-size: 12px; } .mdvc-panel { padding: 16px; } }

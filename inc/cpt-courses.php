@@ -31,7 +31,7 @@ add_action( 'init', 'mdv_register_course_cpt' );
 function mdv_add_course_meta_boxes() {
 	add_meta_box(
 		'mdv_course_details',
-		__( 'Course Format, Category, Pricing, Sessions, Video Lessons & Quiz', 'mdv-safety' ),
+		__( 'Course details', 'mdv-safety' ),
 		'mdv_render_course_meta_box',
 		'hs_course',
 		'normal',
@@ -40,100 +40,115 @@ function mdv_add_course_meta_boxes() {
 }
 add_action( 'add_meta_boxes', 'mdv_add_course_meta_boxes' );
 
+// Courses use the classic editor screen: title, description and the course
+// details below it in one clear full-width column, instead of the block editor's split panel.
+add_filter( 'use_block_editor_for_post_type', function( $use, $post_type ) {
+	return 'hs_course' === $post_type ? false : $use;
+}, 10, 2 );
+
 function mdv_render_course_meta_box( $post ) {
 	wp_nonce_field( 'mdv_save_course_meta', 'mdv_course_meta_nonce' );
-	$format        = get_post_meta( $post->ID, '_mdv_format', true ) ?: 'face_to_face';
-	$category      = get_post_meta( $post->ID, '_mdv_category', true ) ?: 'FIRE SAFETY';
-	$level         = get_post_meta( $post->ID, '_mdv_level', true ) ?: 'Introductory';
-	$price         = get_post_meta( $post->ID, '_mdv_price', true );
-	$duration      = get_post_meta( $post->ID, '_mdv_duration', true ) ?: 'Half day (4 hrs)';
-	$availability  = get_post_meta( $post->ID, '_mdv_availability', true ) ?: '19 spaces · 3 dates';
-	$accreditation = get_post_meta( $post->ID, '_mdv_accreditation', true ) ?: 'OHSA Malta Accredited';
-	$audience      = get_post_meta( $post->ID, '_mdv_audience', true ) ?: 'All employees, new starters and supervisors.';
-	$outcomes      = get_post_meta( $post->ID, '_mdv_outcomes', true ) ?: "Understand key workplace hazards and legal duties\nFollow emergency and evacuation procedures\nUse safety equipment safely and responsibly\nCarry out basic workplace risk checks";
-	$meeting_url   = get_post_meta( $post->ID, '_mdv_meeting_url', true ) ?: 'https://meet.igacademy.mt/live-room';
-	$sessions      = get_post_meta( $post->ID, '_mdv_sessions', true );
-	$sessions_json = is_array( $sessions ) ? wp_json_encode( $sessions, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : ( $sessions ?: '[]' );
-	$lessons       = get_post_meta( $post->ID, '_mdv_lessons', true );
-	$lessons_json  = is_array( $lessons ) ? wp_json_encode( $lessons, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : ( $lessons ?: '[]' );
-	$quiz          = get_post_meta( $post->ID, '_mdv_quiz', true );
-	$quiz_json     = is_array( $quiz ) ? wp_json_encode( $quiz, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : ( $quiz ?: '[]' );
+	$m = function( $key, $default = '' ) use ( $post ) {
+		$v = get_post_meta( $post->ID, $key, true );
+		return '' === $v || null === $v ? $default : $v;
+	};
+	$format        = $m( '_mdv_format', 'face_to_face' );
+	$level         = $m( '_mdv_level', 'Introductory' );
+	$price         = $m( '_mdv_price' );
+	$duration      = $m( '_mdv_duration' );
+	$availability  = $m( '_mdv_availability' );
+	$accreditation = $m( '_mdv_accreditation' );
+	$audience      = $m( '_mdv_audience' );
+	$outcomes      = $m( '_mdv_outcomes' );
+	$meeting_url   = $m( '_mdv_meeting_url' );
+	$json          = function( $v ) {
+		return is_array( $v ) ? wp_json_encode( $v, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : ( $v ?: '[]' );
+	};
+	$sessions_json = $json( get_post_meta( $post->ID, '_mdv_sessions', true ) );
+	$lessons_json  = $json( get_post_meta( $post->ID, '_mdv_lessons', true ) );
+	$quiz_json     = $json( get_post_meta( $post->ID, '_mdv_quiz', true ) );
+	$tabs          = array(
+		'basics'   => array( __( 'Basics', 'mdv-safety' ), 'admin-generic' ),
+		'about'    => array( __( 'About the course', 'mdv-safety' ), 'welcome-learn-more' ),
+		'sessions' => array( __( 'Dates & seats', 'mdv-safety' ), 'calendar-alt' ),
+		'modules'  => array( __( 'Modules & videos', 'mdv-safety' ), 'video-alt3' ),
+		'quiz'     => array( __( 'Quiz', 'mdv-safety' ), 'awards' ),
+	);
 	?>
-	<table class="form-table">
-		<tr>
-			<th><label for="mdv_format"><?php esc_html_e( 'Course Delivery Type', 'mdv-safety' ); ?></label></th>
-			<td>
-				<select name="mdv_format" id="mdv_format">
-					<option value="face_to_face" <?php selected( $format, 'face_to_face' ); ?>><?php esc_html_e( 'Face-to-Face', 'mdv-safety' ); ?></option>
-					<option value="live_online" <?php selected( $format, 'live_online' ); ?>><?php esc_html_e( 'Live Online', 'mdv-safety' ); ?></option>
-					<option value="pre_recorded" <?php selected( $format, 'pre_recorded' ); ?>><?php esc_html_e( 'Pre-Recorded', 'mdv-safety' ); ?></option>
-				</select>
-			</td>
-		</tr>
-		<tr>
-			<th><?php esc_html_e( 'Category', 'mdv-safety' ); ?></th>
-			<td>
-				<strong><?php echo esc_html( mdv_course_category_label( $post->ID ) ); ?></strong>
-				<p class="description"><?php
-					printf(
-						/* translators: %s: link to manage categories */
-						esc_html__( 'Choose it in the "Course Categories" box in the sidebar. Create, rename or delete categories under %s.', 'mdv-safety' ),
-						'<a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=hs_course_category&post_type=hs_course' ) ) . '">' . esc_html__( 'Safety Courses → Course Categories', 'mdv-safety' ) . '</a>'
-					);
-				?></p>
-			</td>
-		</tr>
-		<tr>
-			<th><label for="mdv_level"><?php esc_html_e( 'Course Level', 'mdv-safety' ); ?></label></th>
-			<td>
-				<select name="mdv_level" id="mdv_level">
-					<option value="Introductory" <?php selected( $level, 'Introductory' ); ?>><?php esc_html_e( 'Introductory', 'mdv-safety' ); ?></option>
-					<option value="Intermediate" <?php selected( $level, 'Intermediate' ); ?>><?php esc_html_e( 'Intermediate', 'mdv-safety' ); ?></option>
-					<option value="Advanced" <?php selected( $level, 'Advanced' ); ?>><?php esc_html_e( 'Advanced', 'mdv-safety' ); ?></option>
-				</select>
-			</td>
-		</tr>
-		<tr>
-			<th><label for="mdv_price"><?php echo esc_html( sprintf( __( 'Price (%s)', 'mdv-safety' ), mdv_get_currency() ) ); ?></label></th>
-			<td><input type="number" step="0.01" name="mdv_price" id="mdv_price" value="<?php echo esc_attr( $price ); ?>" class="regular-text"></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_duration"><?php esc_html_e( 'Duration', 'mdv-safety' ); ?></label></th>
-			<td><input type="text" name="mdv_duration" id="mdv_duration" value="<?php echo esc_attr( $duration ); ?>" class="regular-text"></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_availability"><?php esc_html_e( 'Availability Summary', 'mdv-safety' ); ?></label></th>
-			<td><input type="text" name="mdv_availability" id="mdv_availability" value="<?php echo esc_attr( $availability ); ?>" class="regular-text"></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_accreditation"><?php esc_html_e( 'Accreditation / Standard', 'mdv-safety' ); ?></label></th>
-			<td><input type="text" name="mdv_accreditation" id="mdv_accreditation" value="<?php echo esc_attr( $accreditation ); ?>" class="regular-text"></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_audience"><?php esc_html_e( 'Who Should Attend', 'mdv-safety' ); ?></label></th>
-			<td><input type="text" name="mdv_audience" id="mdv_audience" value="<?php echo esc_attr( $audience ); ?>" class="large-text"></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_outcomes"><?php esc_html_e( 'What You Will Learn (one per line)', 'mdv-safety' ); ?></label></th>
-			<td><textarea name="mdv_outcomes" id="mdv_outcomes" rows="4" class="large-text"><?php echo esc_textarea( $outcomes ); ?></textarea></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_meeting_url"><?php esc_html_e( 'Live / Session Access Link', 'mdv-safety' ); ?></label></th>
-			<td><input type="url" name="mdv_meeting_url" id="mdv_meeting_url" value="<?php echo esc_attr( $meeting_url ); ?>" class="large-text"></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_sessions"><?php esc_html_e( 'Session dates', 'mdv-safety' ); ?></label><p class="description" style="font-weight:400;"><?php esc_html_e( 'Face-to-face & live online. Seats go down automatically with each booking.', 'mdv-safety' ); ?></p></th>
-			<td><textarea name="mdv_sessions" id="mdv_sessions" rows="4" class="large-text code"><?php echo esc_textarea( $sessions_json ); ?></textarea></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_lessons"><?php esc_html_e( 'Course modules', 'mdv-safety' ); ?></label><p class="description" style="font-weight:400;"><?php esc_html_e( 'Shown as "Course content". Add a video for pre-recorded courses.', 'mdv-safety' ); ?></p></th>
-			<td><textarea name="mdv_lessons" id="mdv_lessons" rows="5" class="large-text code"><?php echo esc_textarea( $lessons_json ); ?></textarea></td>
-		</tr>
-		<tr>
-			<th><label for="mdv_quiz"><?php esc_html_e( 'Certification quiz', 'mdv-safety' ); ?></label><p class="description" style="font-weight:400;"><?php esc_html_e( 'Pass mark 70%. Unlocks after all modules are watched.', 'mdv-safety' ); ?></p></th>
-			<td><textarea name="mdv_quiz" id="mdv_quiz" rows="5" class="large-text code"><?php echo esc_textarea( $quiz_json ); ?></textarea></td>
-		</tr>
-	</table>
+	<div class="mdvc" data-format="<?php echo esc_attr( $format ); ?>">
+		<nav class="mdvc-tabs" role="tablist">
+			<?php $first = true; foreach ( $tabs as $k => $t ) : ?>
+				<button type="button" role="tab" class="mdvc-tab<?php echo $first ? ' is-active' : ''; ?>" data-tab="<?php echo esc_attr( $k ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>"><span class="dashicons dashicons-<?php echo esc_attr( $t[1] ); ?>"></span><?php echo esc_html( $t[0] ); ?></button>
+			<?php $first = false; endforeach; ?>
+		</nav>
+
+		<section class="mdvc-panel is-active" data-panel="basics">
+			<p class="mdvc-intro"><?php esc_html_e( 'How the course is delivered and what it costs. These show on the course card and at the top of the course page.', 'mdv-safety' ); ?></p>
+			<div class="mdvc-grid">
+				<label class="mdvc-field"><span><?php esc_html_e( 'Delivery type', 'mdv-safety' ); ?></span>
+					<select name="mdv_format" id="mdv_format">
+						<option value="face_to_face" <?php selected( $format, 'face_to_face' ); ?>><?php esc_html_e( 'Face-to-Face', 'mdv-safety' ); ?></option>
+						<option value="live_online" <?php selected( $format, 'live_online' ); ?>><?php esc_html_e( 'Live Online', 'mdv-safety' ); ?></option>
+						<option value="pre_recorded" <?php selected( $format, 'pre_recorded' ); ?>><?php esc_html_e( 'Pre-Recorded', 'mdv-safety' ); ?></option>
+					</select>
+				</label>
+				<label class="mdvc-field"><span><?php esc_html_e( 'Level', 'mdv-safety' ); ?></span>
+					<select name="mdv_level" id="mdv_level">
+						<?php foreach ( array( 'Introductory', 'Intermediate', 'Advanced' ) as $lv ) : ?>
+							<option value="<?php echo esc_attr( $lv ); ?>" <?php selected( $level, $lv ); ?>><?php echo esc_html( $lv ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<label class="mdvc-field"><span><?php echo esc_html( sprintf( __( 'Price per person (%s)', 'mdv-safety' ), mdv_get_currency() ) ); ?></span>
+					<span class="mdvc-prefix"><em><?php echo esc_html( mdv_currency_symbol() ); ?></em><input type="number" step="0.01" min="0" name="mdv_price" id="mdv_price" value="<?php echo esc_attr( $price ); ?>" placeholder="95.00"></span>
+					<small><?php esc_html_e( 'Leave empty to show "Price on request".', 'mdv-safety' ); ?></small>
+				</label>
+				<label class="mdvc-field"><span><?php esc_html_e( 'Duration', 'mdv-safety' ); ?></span>
+					<input type="text" name="mdv_duration" id="mdv_duration" value="<?php echo esc_attr( $duration ); ?>" placeholder="<?php esc_attr_e( 'e.g. Half day (4 hrs) or 60 minutes', 'mdv-safety' ); ?>">
+				</label>
+				<label class="mdvc-field"><span><?php esc_html_e( 'Accreditation / standard', 'mdv-safety' ); ?></span>
+					<input type="text" name="mdv_accreditation" id="mdv_accreditation" value="<?php echo esc_attr( $accreditation ); ?>" placeholder="<?php esc_attr_e( 'e.g. OHSA Malta Accredited', 'mdv-safety' ); ?>">
+				</label>
+				<label class="mdvc-field"><span><?php esc_html_e( 'Availability note', 'mdv-safety' ); ?></span>
+					<input type="text" name="mdv_availability" id="mdv_availability" value="<?php echo esc_attr( $availability ); ?>" placeholder="<?php esc_attr_e( 'e.g. 19 spaces · 3 dates', 'mdv-safety' ); ?>">
+					<small><?php esc_html_e( 'Optional. Worked out from the dates when left empty.', 'mdv-safety' ); ?></small>
+				</label>
+			</div>
+			<div class="mdvc-note"><span class="dashicons dashicons-category"></span><div>
+				<strong><?php esc_html_e( 'Category', 'mdv-safety' ); ?>: <?php echo esc_html( mdv_course_category_label( $post->ID ) ?: __( 'not set', 'mdv-safety' ) ); ?></strong>
+				<?php printf( esc_html__( 'Pick it in the "Course Categories" box on the right. Manage categories under %s.', 'mdv-safety' ), '<a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=hs_course_category&post_type=hs_course' ) ) . '">' . esc_html__( 'I&G Academy → Course Categories', 'mdv-safety' ) . '</a>' ); ?>
+			</div></div>
+		</section>
+
+		<section class="mdvc-panel" data-panel="about" hidden>
+			<p class="mdvc-intro"><?php esc_html_e( 'Shown on the course page under "What you will learn" and "Who should attend". The long description goes in the main text box above.', 'mdv-safety' ); ?></p>
+			<label class="mdvc-field"><span><?php esc_html_e( 'What you will learn', 'mdv-safety' ); ?> <small><?php esc_html_e( '— one point per line', 'mdv-safety' ); ?></small></span>
+				<textarea name="mdv_outcomes" id="mdv_outcomes" rows="6" placeholder="<?php esc_attr_e( "Understand key workplace hazards\nFollow emergency procedures\nUse safety equipment correctly", 'mdv-safety' ); ?>"><?php echo esc_textarea( $outcomes ); ?></textarea>
+			</label>
+			<label class="mdvc-field"><span><?php esc_html_e( 'Who should attend', 'mdv-safety' ); ?></span>
+				<input type="text" name="mdv_audience" id="mdv_audience" value="<?php echo esc_attr( $audience ); ?>" placeholder="<?php esc_attr_e( 'e.g. All employees, new starters and supervisors.', 'mdv-safety' ); ?>">
+			</label>
+			<label class="mdvc-field mdvc-online-only"><span><?php esc_html_e( 'Live session link', 'mdv-safety' ); ?></span>
+				<input type="url" name="mdv_meeting_url" id="mdv_meeting_url" value="<?php echo esc_attr( $meeting_url ); ?>" placeholder="https://meet.example.com/room">
+				<small><?php esc_html_e( 'Zoom / Teams / Meet link sent to people who book a live online session.', 'mdv-safety' ); ?></small>
+			</label>
+		</section>
+
+		<section class="mdvc-panel" data-panel="sessions" hidden>
+			<p class="mdvc-intro"><?php esc_html_e( 'Dates people can book for face-to-face and live online courses. Seats go down automatically with each booking. Pre-recorded courses need no dates.', 'mdv-safety' ); ?></p>
+			<textarea name="mdv_sessions" id="mdv_sessions" rows="4" class="large-text code"><?php echo esc_textarea( $sessions_json ); ?></textarea>
+		</section>
+
+		<section class="mdvc-panel" data-panel="modules" hidden>
+			<p class="mdvc-intro"><?php esc_html_e( 'The modules shown as "Course content". For pre-recorded courses add a video to each module — learners must watch it before the quiz unlocks.', 'mdv-safety' ); ?></p>
+			<textarea name="mdv_lessons" id="mdv_lessons" rows="5" class="large-text code"><?php echo esc_textarea( $lessons_json ); ?></textarea>
+		</section>
+
+		<section class="mdvc-panel" data-panel="quiz" hidden>
+			<p class="mdvc-intro"><?php esc_html_e( 'Certification quiz. Pass mark 70%. It unlocks after every module is complete, and passing issues the certificate.', 'mdv-safety' ); ?></p>
+			<textarea name="mdv_quiz" id="mdv_quiz" rows="5" class="large-text code"><?php echo esc_textarea( $quiz_json ); ?></textarea>
+		</section>
+	</div>
 	<?php
 }
 
@@ -319,6 +334,8 @@ add_action( 'admin_enqueue_scripts', function( $hook ) {
 	wp_enqueue_media();
 	$file = MDV_THEME_DIR . '/assets/js/admin-course.js';
 	wp_enqueue_script( 'mdv-admin-course', MDV_THEME_URI . '/assets/js/admin-course.js', array(), MDV_THEME_VERSION . '.' . ( file_exists( $file ) ? filemtime( $file ) : '0' ), true );
+	$css = MDV_THEME_DIR . '/assets/css/admin-course.css';
+	wp_enqueue_style( 'mdv-admin-course', MDV_THEME_URI . '/assets/css/admin-course.css', array(), MDV_THEME_VERSION . '.' . ( file_exists( $css ) ? filemtime( $css ) : '0' ) );
 	wp_add_inline_style( 'wp-admin', '
 		.mdv-rep-list{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 		.mdv-rep-row{border:1px solid #dcdcde;border-radius:8px;background:#fff}

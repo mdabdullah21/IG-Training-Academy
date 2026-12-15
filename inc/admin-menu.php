@@ -158,8 +158,22 @@ function mdv_igov_styles() {
 			.igov-head h2{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
 			.igov-head a{font-size:12px;font-weight:600}
 			.igov-chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px;border-bottom:1px solid var(--line)}
-			.igov-chart i{flex:1;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#4f7cff,var(--navy2));opacity:.9}
+			.igov-chart i{flex:1;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#5b84ff,var(--navy2))}
 			.igov-chart i.is-zero{background:#e6e9f2}
+			.igov-chart i{position:relative;cursor:pointer;transition:background .2s,box-shadow .2s;outline:none}
+			.igov-chart i:hover,.igov-chart i:focus-visible{background:linear-gradient(180deg,#2f5cff,#0f1b4c);box-shadow:0 0 0 2px #fff,0 0 0 4px #c9d6ff}
+			.igov-chart i.is-zero:hover,.igov-chart i.is-zero:focus-visible{background:#cfd5e6}
+			.igov-tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);min-width:max-content;padding:8px 11px;border-radius:10px;background:#0f1b4c;color:#fff;font-style:normal;text-align:center;box-shadow:0 10px 24px -8px rgba(15,27,76,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .2s cubic-bezier(.22,1,.36,1);z-index:5}
+			.igov-tip::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#0f1b4c}
+			.igov-tip b{display:block;font-size:14px;font-weight:700;line-height:1.2}
+			.igov-tip small{display:block;margin-top:2px;font-size:11px;color:#c7d0ea;white-space:nowrap}
+			.igov-chart i:hover .igov-tip,.igov-chart i:focus-visible .igov-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+			.igov-chart i:nth-child(-n+4) .igov-tip{left:0;transform:translate(0,4px)}
+			.igov-chart i:nth-child(-n+4):hover .igov-tip,.igov-chart i:nth-child(-n+4):focus-visible .igov-tip{transform:none}
+			.igov-chart i:nth-child(-n+4) .igov-tip::after{left:12px}
+			.igov-chart i:nth-last-child(-n+4) .igov-tip{left:auto;right:0;transform:translate(0,4px)}
+			.igov-chart i:nth-last-child(-n+4):hover .igov-tip,.igov-chart i:nth-last-child(-n+4):focus-visible .igov-tip{transform:none}
+			.igov-chart i:nth-last-child(-n+4) .igov-tip::after{left:auto;right:6px;transform:none}
 			.igov-chart-axis{display:flex;justify-content:space-between;margin-top:6px;color:var(--muted);font-size:11px}
 			.igov-stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 			.igov-mini{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfbfd}
@@ -232,8 +246,10 @@ function mdv_render_admin_overview_page() {
 	$bk30    = intval( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $bk WHERE status='paid' AND created_at >= %s", $d30 ) ) );
 	$bkPrev  = intval( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $bk WHERE status='paid' AND created_at >= %s AND created_at < %s", $d60, $d30 ) ) );
 	$daily   = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created_at) d, SUM(total_amount) t FROM $bk WHERE status='paid' AND created_at >= %s GROUP BY DATE(created_at)", $d30 ), ARRAY_A ) as $r ) {
-		$daily[ $r['d'] ] = floatval( $r['t'] );
+	$dcount  = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created_at) d, SUM(total_amount) t, COUNT(*) n FROM $bk WHERE status='paid' AND created_at >= %s GROUP BY DATE(created_at)", $d30 ), ARRAY_A ) as $r ) {
+		$daily[ $r['d'] ]  = floatval( $r['t'] );
+		$dcount[ $r['d'] ] = intval( $r['n'] );
 	}
 	$recent = (array) $wpdb->get_results( "SELECT * FROM $bk ORDER BY created_at DESC LIMIT 6", ARRAY_A );
 
@@ -307,7 +323,7 @@ function mdv_render_admin_overview_page() {
 	$max  = 0;
 	for ( $i = 29; $i >= 0; $i-- ) {
 		$key    = wp_date( 'Y-m-d', strtotime( "-$i days", $now ) );
-		$days[] = array( $key, $daily[ $key ] ?? 0 );
+		$days[] = array( $key, $daily[ $key ] ?? 0, $dcount[ $key ] ?? 0 );
 		$max    = max( $max, $daily[ $key ] ?? 0 );
 	}
 
@@ -372,7 +388,9 @@ function mdv_render_admin_overview_page() {
 					<div class="igov-chart">
 						<?php foreach ( $days as $d ) :
 							$h = $max > 0 ? max( 3, round( $d[1] / $max * 100 ) ) : 3; ?>
-							<i class="<?php echo $d[1] > 0 ? '' : 'is-zero'; ?>" style="height:<?php echo intval( $h ); ?>%" title="<?php echo esc_attr( wp_date( 'j M', strtotime( $d[0] ) ) . ' · ' . $sym . number_format_i18n( $d[1], 2 ) ); ?>"></i>
+							<i class="<?php echo $d[1] > 0 ? '' : 'is-zero'; ?>" tabindex="0" style="height:<?php echo intval( $h ); ?>%" aria-label="<?php echo esc_attr( wp_date( 'j M Y', strtotime( $d[0] ) ) . ': ' . $sym . number_format_i18n( $d[1], 2 ) ); ?>">
+								<span class="igov-tip"><b><?php echo esc_html( $sym . number_format_i18n( $d[1], 2 ) ); ?></b><small><?php echo esc_html( wp_date( 'D, j M', strtotime( $d[0] ) ) . ' · ' . sprintf( _n( '%d booking', '%d bookings', $d[2], 'mdv-safety' ), $d[2] ) ); ?></small></span>
+							</i>
 						<?php endforeach; ?>
 					</div>
 					<div class="igov-chart-axis"><span><?php echo esc_html( wp_date( 'j M', strtotime( $days[0][0] ) ) ); ?></span><span><?php esc_html_e( 'Today', 'mdv-safety' ); ?></span></div>

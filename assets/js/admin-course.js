@@ -231,3 +231,22 @@
     }
   });
 })();
+
+/* Tabs in the "Course details" box. */
+(function () {
+  var box = document.querySelector('.mdvc');
+  if (!box) return;
+  var tabs = box.querySelectorAll('.mdvc-tab'), panels = box.querySelectorAll('.mdvc-panel');
+  function show(key) {
+    tabs.forEach(function (t) { var on = t.dataset.tab === key; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    panels.forEach(function (p) { var on = p.dataset.panel === key; p.hidden = !on; p.classList.toggle('is-active', on); });
+    try { sessionStorage.setItem('mdvc_tab', key); } catch (e) {}
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab); }); });
+  try { var last = sessionStorage.getItem('mdvc_tab'); if (last && box.querySelector('[data-panel="' + last + '"]')) show(last); } catch (e) {}
+  // Show/hide the live link and dim "Dates & seats" depending on the delivery type.
+  var fmt = document.getElementById('mdv_format');
+  if (fmt) fmt.addEventListener('change', function () { box.dataset.format = fmt.value; });
+  // If WordPress flags an invalid field on save, open the tab that holds it.
+  box.addEventListener('invalid', function (e) { var p = e.target.closest('.mdvc-panel'); if (p) show(p.dataset.panel); }, true);
+})();
