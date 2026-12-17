@@ -128,20 +128,4 @@ function mdv_on_theme_activation() {
 }
 add_action( 'after_switch_theme', 'mdv_on_theme_activation' );
 
-/**
- * SEO Meta Description & OpenGraph Tags (only if Yoast/RankMath are not active)
- */
-function mdv_seo_meta_tags() {
-	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) ) {
-		return;
-	}
-	if ( is_singular( 'hs_course' ) ) {
-		$excerpt = wp_strip_all_tags( get_the_excerpt() );
-		echo '<meta name="description" content="' . esc_attr( $excerpt ) . '">' . "\n";
-		echo '<meta property="og:title" content="' . esc_attr( get_the_title() ) . '">' . "\n";
-		echo '<meta property="og:description" content="' . esc_attr( $excerpt ) . '">' . "\n";
-	} else {
-		echo '<meta name="description" content="' . esc_attr( get_bloginfo( 'description' ) ) . '">' . "\n";
-	}
-}
-add_action( 'wp_head', 'mdv_seo_meta_tags', 5 );
+require_once get_template_directory() . '/inc/seo.php';

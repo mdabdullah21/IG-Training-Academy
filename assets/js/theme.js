@@ -765,3 +765,32 @@ document.querySelectorAll('.ig-dash-table').forEach(function (t) {
     Array.prototype.forEach.call(tr.children, function (td, i) { if (!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i] || ''); });
   });
 });
+
+// Quantity steppers ( − 2 + ): buttons change the number, keep it within min/max, and tell the page it changed.
+document.querySelectorAll('.ig-stepper').forEach(function (st) {
+  var input = st.querySelector('input');
+  if (!input) return;
+  var min = Number(input.min || 1), max = Number(input.max || 99);
+  var btns = st.querySelectorAll('.ig-stepper-btn');
+  function update() {
+    var v = Math.round(Number(input.value) || min);
+    btns[0].disabled = v <= min;
+    btns[1].disabled = v >= max;
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = Math.max(min, Math.min(max, Math.round(Number(input.value) || min) + Number(b.dataset.step)));
+      input.value = v;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      st.classList.remove('is-bump'); void st.offsetWidth; st.classList.add('is-bump');
+      update();
+    });
+  });
+  input.addEventListener('input', update);
+  input.addEventListener('blur', function () {
+    input.value = Math.max(min, Math.min(max, Math.round(Number(input.value) || min)));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  update();
+});

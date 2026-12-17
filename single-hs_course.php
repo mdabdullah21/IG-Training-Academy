@@ -229,7 +229,11 @@ while ( have_posts() ) :
 								<?php echo mdv_icon( 'users' ); ?>
 								<span><?php esc_html_e( 'Participants', 'mdv-safety' ); ?></span>
 							</label>
-							<input type="number" id="ig-participants-qty" value="1" min="1" max="50" style="width:4.5rem;padding:0.45rem 0.6rem;border:1px solid var(--ig-input);border-radius:var(--ig-radius-lg);text-align:center;font-weight:600;">
+							<div class="ig-stepper">
+								<button type="button" class="ig-stepper-btn" data-step="-1" aria-label="<?php esc_attr_e( 'One fewer participant', 'mdv-safety' ); ?>" aria-controls="ig-participants-qty"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+								<input type="number" id="ig-participants-qty" value="1" min="1" max="50" inputmode="numeric" aria-live="polite">
+								<button type="button" class="ig-stepper-btn" data-step="1" aria-label="<?php esc_attr_e( 'One more participant', 'mdv-safety' ); ?>" aria-controls="ig-participants-qty"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+							</div>
 						</div>
 
 						<?php if ( $has_price ) : ?>

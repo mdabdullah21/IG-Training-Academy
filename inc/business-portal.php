@@ -668,11 +668,9 @@ function mdv_render_testimonials_logos( $args = array() ) {
 						</div>
 					<?php endforeach; ?>
 				<?php else : ?>
-					<div class="ig-logo-box"><?php esc_html_e( 'Client logo', 'mdv-safety' ); ?></div>
-					<div class="ig-logo-box"><?php esc_html_e( 'Client logo', 'mdv-safety' ); ?></div>
-					<div class="ig-logo-box"><?php esc_html_e( 'Client logo', 'mdv-safety' ); ?></div>
-					<div class="ig-logo-box"><?php esc_html_e( 'Client logo', 'mdv-safety' ); ?></div>
-					<div class="ig-logo-box"><?php esc_html_e( 'Client logo', 'mdv-safety' ); ?></div>
+					<?php foreach ( array( 'northbuild' => 'NorthBuild', 'greenleaf' => 'Greenleaf Foods', 'harbourline' => 'Harbourline', 'apexcare' => 'ApexCare', 'meridian' => 'Meridian Logistics' ) as $slug => $name ) : ?>
+						<div class="ig-logo-box" style="border-style:solid;padding:0.5rem 1rem;"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/clients/' . $slug . '.svg' ); ?>" alt="<?php echo esc_attr( $name ); ?>" width="160" height="38" loading="lazy" style="max-height:2.4rem;max-width:100%;width:auto;object-fit:contain;"></div>
+					<?php endforeach; ?>
 				<?php endif; ?>
 			</div>
 		</div>

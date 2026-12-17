@@ -1910,7 +1910,8 @@ img, video, iframe, svg { max-width: 100%; }
   .mdv-floating-dock { right: 0.75rem; bottom: 0.75rem; }
   .ig-fab { width: 2.75rem !important; height: 2.75rem !important; }
   .ig-fab svg { width: 1.15rem; height: 1.15rem; }
-  .mdv-site-footer { padding-bottom: 7.5rem; }
+  .mdv-site-footer { padding-bottom: 1.5rem; }
+  .mdv-footer-bottom { padding-right: 3.75rem !important; padding-bottom: 0.5rem; }
   .mdv-site-footer a { display: inline-block; padding: 0.2rem 0; }
 }
 
@@ -1935,7 +1936,7 @@ img, video, iframe, svg { max-width: 100%; }
   .ig-mobile-book strong { font-size: 1.25rem; color: var(--ig-navy); font-variant-numeric: tabular-nums; }
   .ig-mobile-book small { display: block; font-size: 0.75rem; color: var(--ig-muted-fg); }
   body.single-hs_course .mdv-floating-dock { bottom: 5rem; }
-  body.single-hs_course .mdv-site-footer { padding-bottom: 11rem; }
+  body.single-hs_course .mdv-site-footer { padding-bottom: 4.75rem; }
 }
 
 /* Dashboards on phones: two stat cards per row, tidy tab strip, no clipped text. */
@@ -2134,7 +2135,7 @@ img, video, iframe, svg { max-width: 100%; }
 
 /* Floating chat buttons never cover the footer's bottom links. */
 .mdv-footer-bottom { padding-right: 4.5rem; }
-@media (max-width: 767px) { .mdv-footer-bottom { padding-right: 0; } }
+
 
 /* Home hero on tablets held upright (600–899px): wide landscape photo across the full width instead of a tall narrow one with empty sides. */
 @media (min-width: 600px) and (max-width: 899px) {
@@ -2169,3 +2170,17 @@ img, video, iframe, svg { max-width: 100%; }
 /* Course card footer: price and button wrap onto two lines instead of the button being cut. */
 .mdv-course-footer { flex-wrap: wrap; gap: 0.6rem; }
 .mdv-course-footer .mdv-btn { white-space: nowrap; flex-shrink: 0; }
+
+/* Quantity stepper:  −  2  +  */
+.ig-stepper { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--ig-border); border-radius: 9999px; background: var(--ig-bg, #fff); }
+.ig-stepper-btn { width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 9999px; background: var(--ig-secondary, #eef2fb); color: var(--ig-navy); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+.ig-stepper-btn:hover:not(:disabled) { background: var(--ig-navy); color: #fff; }
+.ig-stepper-btn:active:not(:disabled) { transform: scale(.9); }
+.ig-stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
+.ig-stepper-btn:focus-visible { outline: 3px solid var(--ig-gold); outline-offset: 1px; }
+.ig-stepper input { width: 2.6rem; border: 0 !important; background: transparent; text-align: center; font-weight: 700; font-size: 1rem; color: var(--ig-navy); padding: 0 !important; box-shadow: none !important; -moz-appearance: textfield; appearance: textfield; }
+.ig-stepper input::-webkit-outer-spin-button, .ig-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ig-stepper input:focus { outline: none; }
+.ig-stepper:focus-within { border-color: var(--ig-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-primary) 14%, transparent); }
+.ig-stepper.is-bump input { animation: igBump .25s ease; }
+@keyframes igBump { 50% { transform: scale(1.18); } }
