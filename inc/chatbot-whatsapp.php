@@ -86,11 +86,12 @@ function mdv_render_global_overlays() {
 				</button>
 			</div>
 			<div id="mdv-ai-messages" class="mdv-ai-messages">
-				<div class="mdv-ai-msg is-bot"><?php esc_html_e( "Hi! I'm the I&G training assistant. What would you like to learn?", 'mdv-safety' ); ?></div>
+				<div class="mdv-ai-msg is-bot"><?php echo esc_html( function_exists( 'mdv_ai_settings' ) ? mdv_ai_settings()['greeting'] : '' ); ?></div>
 				<div class="ig-ai-prompts" id="mdv-ai-prompts">
 					<button type="button" class="ig-ai-prompt-pill" onclick="window.mdvQuickAsk(this.textContent)"><?php esc_html_e( 'Which courses are online?', 'mdv-safety' ); ?></button>
 					<button type="button" class="ig-ai-prompt-pill" onclick="window.mdvQuickAsk(this.textContent)"><?php esc_html_e( 'How do I book for my team?', 'mdv-safety' ); ?></button>
 					<button type="button" class="ig-ai-prompt-pill" onclick="window.mdvQuickAsk(this.textContent)"><?php esc_html_e( 'Do I get a certificate?', 'mdv-safety' ); ?></button>
+					<button type="button" class="ig-ai-prompt-pill" onclick="window.mdvQuickAsk(this.textContent)"><?php esc_html_e( 'Talk to a person', 'mdv-safety' ); ?></button>
 				</div>
 			</div>
 			<form onsubmit="return window.mdvSendAiMessage(event)" class="ig-ai-form">

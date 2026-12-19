@@ -6,7 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'MDV_BRAND', 'I&G Training Academy' );
-define( 'MDV_BRAND_DESC', 'Accredited health & safety training in Ireland — First Aid, Fire Safety, Manual Handling, Working at Heights and more. Face-to-face, live online and on-demand courses for individuals and businesses.' );
+define( 'MDV_BRAND_DESC', 'Accredited health & safety training in Malta & Gozo — First Aid, Fire Safety, Manual Handling, Working at Heights and more. Face-to-face, live online and on-demand courses for individuals and businesses.' );
 
 function mdv_seo_active_plugin() {
 	return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' );
@@ -80,7 +80,7 @@ function mdv_seo_meta_tags() {
 		array( 'property', 'og:description', $desc ),
 		array( 'property', 'og:url', $url ),
 		array( 'property', 'og:image', $img ),
-		array( 'property', 'og:locale', 'en_IE' ),
+		array( 'property', 'og:locale', 'en_MT' ),
 		array( 'name', 'twitter:card', 'summary_large_image' ),
 		array( 'name', 'twitter:title', $title ),
 		array( 'name', 'twitter:description', $desc ),

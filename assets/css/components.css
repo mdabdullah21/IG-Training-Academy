@@ -2184,3 +2184,14 @@ img, video, iframe, svg { max-width: 100%; }
 .ig-stepper:focus-within { border-color: var(--ig-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-primary) 14%, transparent); }
 .ig-stepper.is-bump input { animation: igBump .25s ease; }
 @keyframes igBump { 50% { transform: scale(1.18); } }
+
+/* AI assistant: reply buttons + typing dots */
+.ig-ai-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:-.15rem 0 .6rem;max-width:92%}
+.ig-ai-action{display:inline-flex;align-items:center;padding:.38rem .7rem;border-radius:999px;font-size:.78rem;font-weight:600;text-decoration:none;border:1px solid var(--ig-border);background:#fff;color:var(--ig-primary);transition:background .2s,border-color .2s,transform .2s}
+.ig-ai-action:hover{border-color:var(--ig-primary);transform:translateY(-1px)}
+.ig-ai-action.is-wa{background:#25d366;border-color:#25d366;color:#fff}
+.ig-ai-action.is-call,.ig-ai-action.is-mail{background:var(--ig-secondary)}
+.mdv-ai-msg.is-typing{display:inline-flex;gap:4px;align-items:center;width:auto}
+.mdv-ai-msg.is-typing span{width:6px;height:6px;border-radius:50%;background:var(--ig-muted-fg);animation:igdot 1s infinite ease-in-out}
+.mdv-ai-msg.is-typing span:nth-child(2){animation-delay:.15s}.mdv-ai-msg.is-typing span:nth-child(3){animation-delay:.3s}
+@keyframes igdot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}

@@ -505,54 +505,14 @@ function mdv_rest_assign_course( WP_REST_Request $req ) {
 }
 
 function mdv_rest_ai_chat( WP_REST_Request $req ) {
-	if ( ! mdv_rate_limit( 'ai', 20, 10 * MINUTE_IN_SECONDS ) ) {
-		return new WP_REST_Response( array( 'reply' => __( 'Rate limit reached. Please contact us via WhatsApp or try again shortly.', 'mdv-safety' ) ), 429 );
+	if ( ! mdv_rate_limit( 'ai', 30, 10 * MINUTE_IN_SECONDS ) ) {
+		return new WP_REST_Response( array( 'reply' => __( 'You have sent a lot of messages — please wait a moment, or reach our team directly.', 'mdv-safety' ), 'actions' => mdv_ai_contact_actions() ), 429 );
 	}
-
 	$question = mb_substr( sanitize_text_field( (string) $req->get_param( 'message' ) ), 0, 400 );
-	if ( empty( $question ) ) {
-		return new WP_REST_Response( array( 'reply' => __( 'Please ask a question about our courses or training formats.', 'mdv-safety' ) ), 400 );
+	if ( '' === $question ) {
+		return new WP_REST_Response( array( 'reply' => __( 'Please type a question about our courses or training.', 'mdv-safety' ) ), 400 );
 	}
-
-	$courses  = get_posts( array( 'post_type' => 'hs_course', 'posts_per_page' => 12, 'post_status' => 'publish' ) );
-	$kb       = array();
-	foreach ( $courses as $c ) {
-		$kb[] = $c->post_title . ' (' . get_post_meta( $c->ID, '_mdv_format', true ) . ', EUR ' . get_post_meta( $c->ID, '_mdv_price', true ) . ')';
-	}
-
-	$api_key = get_option( 'mdv_gemini_api_key', '' );
-	if ( ! empty( $api_key ) ) {
-		$prompt   = "You are the I&G Training Academy Course Advisor. Answer concisely using these courses: " . implode( '; ', $kb ) . ". FAQ: Stripe card and Google Pay accepted, VAT fiscal receipts issued automatically, Business Managers can add employees and track quizzes. User question: " . $question;
-		$response = wp_remote_post(
-			'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-			array(
-				'headers' => array( 'Content-Type' => 'application/json', 'x-goog-api-key' => $api_key ),
-				'body'    => wp_json_encode( array( 'contents' => array( array( 'parts' => array( array( 'text' => $prompt ) ) ) ) ) ),
-				'timeout' => 15,
-			)
-		);
-		if ( ! is_wp_error( $response ) ) {
-			$json = json_decode( wp_remote_retrieve_body( $response ), true );
-			$text = $json['candidates'][0]['content']['parts'][0]['text'] ?? '';
-			if ( ! empty( $text ) ) {
-				return rest_ensure_response( array( 'reply' => $text ) );
-			}
-		}
-	}
-
-	$lower = strtolower( $question );
-	$reply = 'We offer accredited Face-to-Face, Live Online, and Pre-Recorded Health & Safety courses including: ' . implode( ', ', array_slice( $kb, 0, 4 ) ) . '. All bookings include Stripe Card / Google Pay and automatic VAT fiscal receipts.';
-	if ( str_contains( $lower, 'online' ) ) {
-		$reply = 'We offer both Live Online interactive webinars and Pre-Recorded self-paced courses such as Manual Handling, Workplace Health & Safety, COSHH Awareness, Risk Assessment Essentials, and Mental Health Awareness.';
-	} elseif ( str_contains( $lower, 'quiz' ) || str_contains( $lower, 'progress' ) || str_contains( $lower, 'certificate' ) ) {
-		$reply = 'Pre-recorded online courses track your video module progression automatically. Once all modules reach 100%, the post-course quiz unlocks automatically (70% pass mark) and your digital certificate is issued.';
-	} elseif ( str_contains( $lower, 'business' ) || str_contains( $lower, 'employee' ) || str_contains( $lower, 'company' ) || str_contains( $lower, 'team' ) ) {
-		$reply = 'Companies can create a Business Manager account on the Business Portal page, register employees in their company database, assign courses, and monitor real-time quiz results.';
-	} elseif ( str_contains( $lower, 'pay' ) || str_contains( $lower, 'stripe' ) || str_contains( $lower, 'receipt' ) ) {
-		$reply = 'Bookings support Stripe Card and Google Pay checkout and automatically generate a numbered VAT fiscal receipt with your session link.';
-	}
-
-	return rest_ensure_response( array( 'reply' => $reply ) );
+	return rest_ensure_response( mdv_ai_answer( $question ) );
 }
 
 /**

@@ -129,3 +129,4 @@ function mdv_on_theme_activation() {
 add_action( 'after_switch_theme', 'mdv_on_theme_activation' );
 
 require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/ai-assistant.php';

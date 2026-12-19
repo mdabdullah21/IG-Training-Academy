@@ -598,17 +598,40 @@
     box.appendChild(u);
     box.scrollTop = box.scrollHeight;
 
-    var res = await fetch(window.MDV_CONFIG.restUrl + 'ai-chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: msg })
-    });
-    var data = await res.json();
+    var typing = document.createElement('div');
+    typing.className = 'mdv-ai-msg is-bot is-typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    box.appendChild(typing);
+    box.scrollTop = box.scrollHeight;
+
+    var data = {};
+    try {
+      var res = await fetch(window.MDV_CONFIG.restUrl + 'ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+      });
+      data = await res.json();
+    } catch (err) { data = {}; }
+    typing.remove();
 
     var b = document.createElement('div');
     b.className = 'mdv-ai-msg is-bot';
-    b.textContent = data.reply || 'Please contact us on WhatsApp for assistance.';
+    b.textContent = data.reply || 'Sorry, something went wrong. Please reach us on WhatsApp.';
     box.appendChild(b);
+    if (data.actions && data.actions.length) {
+      var row = document.createElement('div');
+      row.className = 'ig-ai-actions';
+      data.actions.forEach(function (a) {
+        var l = document.createElement('a');
+        l.href = a.url;
+        l.textContent = a.label;
+        l.className = 'ig-ai-action is-' + (a.kind || 'link');
+        if (/^https?:/.test(a.url) && a.url.indexOf(location.host) === -1) { l.target = '_blank'; l.rel = 'noopener'; }
+        row.appendChild(l);
+      });
+      box.appendChild(row);
+    }
     box.scrollTop = box.scrollHeight;
     return false;
   };
