@@ -380,9 +380,20 @@ function mdv_rest_contact( WP_REST_Request $req ) {
 	) );
 }
 
+function mdv_send_mail( $to, $subject, $body, $headers = array() ) {
+	$sent = wp_mail( $to, $subject, $body, $headers );
+	if ( ! $sent ) {
+		error_log( sprintf( '[I&G Academy] wp_mail failed for recipient %s (subject: %s)', (string) $to, (string) $subject ) );
+	}
+	return $sent;
+}
+
 function mdv_rest_register_company( WP_REST_Request $req ) {
 	if ( ! mdv_rate_limit( 'reg', 5, 15 * MINUTE_IN_SECONDS ) ) {
 		return new WP_REST_Response( array( 'error' => __( 'Too many registration attempts. Please try again later.', 'mdv-safety' ) ), 429 );
+	}
+	if ( function_exists( 'mdv_verify_captcha_submission' ) && ! mdv_verify_captcha_submission( $req->get_params() ) ) {
+		return new WP_REST_Response( array( 'error' => __( 'Please complete the security check correctly.', 'mdv-safety' ) ), 400 );
 	}
 
 	$company = sanitize_text_field( (string) $req->get_param( 'company_name' ) );
@@ -403,8 +414,13 @@ function mdv_rest_register_company( WP_REST_Request $req ) {
 	wp_update_user( array( 'ID' => $user_id, 'display_name' => $name, 'role' => 'mdv_business_manager' ) );
 	update_user_meta( $user_id, 'mdv_company_name', $company );
 
-	// Let the academy know a new company signed up.
-	wp_mail( get_option( 'admin_email' ), sprintf( '[I&G] New business account: %s', $company ), "Company: $company\nManager: $name\nEmail: $email\n" );
+	// Let the academy and the new business manager know.
+	mdv_send_mail( get_option( 'admin_email' ), sprintf( '[I&G] New business account: %s', $company ), "Company: $company\nManager: $name\nEmail: $email\n" );
+	mdv_send_mail(
+		$email,
+		__( 'Welcome to I&G Training Academy — Business Account Created', 'mdv-safety' ),
+		sprintf( "Hello %s,\n\nYour business account for %s is ready.\nAccess your Business Portal here: %s\n\nRegards,\nI&G Training Academy", $name, $company, home_url( '/business/' ) )
+	);
 
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id );
@@ -414,6 +430,9 @@ function mdv_rest_register_company( WP_REST_Request $req ) {
 function mdv_rest_register_student( WP_REST_Request $req ) {
 	if ( ! mdv_rate_limit( 'sreg', 5, 15 * MINUTE_IN_SECONDS ) ) {
 		return new WP_REST_Response( array( 'error' => __( 'Too many registration attempts. Please try again later.', 'mdv-safety' ) ), 429 );
+	}
+	if ( function_exists( 'mdv_verify_captcha_submission' ) && ! mdv_verify_captcha_submission( $req->get_params() ) ) {
+		return new WP_REST_Response( array( 'error' => __( 'Please complete the security check correctly.', 'mdv-safety' ) ), 400 );
 	}
 
 	$name  = sanitize_text_field( (string) $req->get_param( 'name' ) );
@@ -432,6 +451,12 @@ function mdv_rest_register_student( WP_REST_Request $req ) {
 		return new WP_REST_Response( array( 'error' => $user_id->get_error_message() ), 400 );
 	}
 	wp_update_user( array( 'ID' => $user_id, 'display_name' => $name, 'role' => 'subscriber' ) );
+
+	mdv_send_mail(
+		$email,
+		__( 'Welcome to I&G Training Academy — Registration Confirmed', 'mdv-safety' ),
+		sprintf( "Hello %s,\n\nThank you for registering with I&G Training Academy.\nAccess your Student Dashboard here: %s\n\nRegards,\nI&G Training Academy", $name, home_url( '/dashboard/' ) )
+	);
 
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id );
@@ -458,7 +483,22 @@ function mdv_rest_add_employee( WP_REST_Request $req ) {
 	update_user_meta( $emp_id, 'mdv_manager_id', $manager_id );
 	update_user_meta( $emp_id, 'mdv_department', $dept );
 
-	wp_new_user_notification( $emp_id, null, 'user' );
+	$emp_user = get_user_by( 'id', $emp_id );
+	$reset_key = $emp_user ? get_password_reset_key( $emp_user ) : '';
+	if ( $emp_user && ! is_wp_error( $reset_key ) && function_exists( 'mdv_login_page_url' ) ) {
+		$set_url = mdv_login_page_url( array(
+			'view'  => 'reset',
+			'key'   => $reset_key,
+			'login' => rawurlencode( $emp_user->user_login ),
+		) );
+		mdv_send_mail(
+			$email,
+			__( 'I&G Training Academy — Set Your Password', 'mdv-safety' ),
+			sprintf( "Hello %s,\n\nYour employer has added you to I&G Training Academy.\nPlease set your password using the link below:\n%s\n\nRegards,\nI&G Training Academy", $name, $set_url )
+		);
+	} else {
+		wp_new_user_notification( $emp_id, null, 'user' );
+	}
 
 	return rest_ensure_response( array( 'success' => true, 'employee_id' => $emp_id ) );
 }
@@ -492,14 +532,16 @@ function mdv_rest_assign_course( WP_REST_Request $req ) {
 		update_user_meta( $employee_id, 'mdv_course_due', $due );
 	}
 
-	$subject = sprintf( __( 'New Training Assigned: %s', 'mdv-safety' ), $course->post_title );
-	$body    = sprintf(
-		"Hello %s,\n\nYou have been assigned the course: %s.\nAccess it here: %s\n",
+	$due_line = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $due_date ) ? "\nDue date: " . $due_date : '';
+	$subject  = sprintf( __( 'New Training Assigned: %s', 'mdv-safety' ), $course->post_title );
+	$body     = sprintf(
+		"Hello %s,\n\nYou have been assigned the course: %s.%s\nAccess it here: %s\n\nRegards,\nI&G Training Academy",
 		$employee->display_name,
 		$course->post_title,
+		$due_line,
 		get_permalink( $course_id )
 	);
-	wp_mail( $employee->user_email, $subject, $body );
+	mdv_send_mail( $employee->user_email, $subject, $body );
 
 	return rest_ensure_response( array( 'success' => true ) );
 }

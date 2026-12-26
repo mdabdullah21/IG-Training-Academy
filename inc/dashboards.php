@@ -967,22 +967,39 @@ function mdv_render_business_dashboard() {
 								</tr></thead>
 								<tbody>
 								<?php foreach ( $employees as $emp ) :
-									$assigned = get_user_meta( $emp->ID, 'mdv_assigned_courses', true );
-									$prog     = mdv_dash_progress_rows( $emp->ID );
-									foreach ( ( is_array( $assigned ) ? $assigned : array() ) as $cid ) :
-										if ( 'hs_course' !== get_post_type( $cid ) ) {
-											continue;
-										}
-										$row = $prog[ intval( $cid ) ] ?? null;
-										$st  = mdv_dash_course_status( $row, $cid ); ?>
+									$assigned_multi = get_user_meta( $emp->ID, 'mdv_assigned_courses', true );
+									$assigned_one   = intval( get_user_meta( $emp->ID, 'mdv_assigned_course_id', true ) );
+									$prog           = mdv_dash_progress_rows( $emp->ID );
+									$course_ids     = array_values( array_unique( array_filter( array_merge(
+										is_array( $assigned_multi ) ? array_map( 'intval', $assigned_multi ) : array(),
+										$assigned_one ? array( $assigned_one ) : array(),
+										array_map( 'intval', array_keys( $prog ) )
+									) ) ) );
+									$course_ids     = array_values( array_filter( $course_ids, function( $cid ) {
+										return 'hs_course' === get_post_type( $cid );
+									} ) );
+
+									if ( empty( $course_ids ) ) : ?>
 										<tr>
 											<td class="ig-dash-person"><b><?php echo esc_html( $emp->display_name ); ?></b><span><?php echo esc_html( $emp->user_email ); ?></span></td>
-											<td><?php echo esc_html( get_the_title( $cid ) ); ?></td>
-											<td><span class="ig-dash-status is-tone-<?php echo esc_attr( $st[1] ); ?>"><?php echo esc_html( $st[0] ); ?></span></td>
-											<td><?php echo $row && null !== $row['quiz_score'] ? intval( $row['quiz_score'] ) . '%' : '—'; ?></td>
-											<td style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;"><?php echo esc_html( ( $row['certificate_code'] ?? '' ) ?: '—' ); ?></td>
+											<td><span style="color:var(--ig-muted-fg);"><?php esc_html_e( 'Not assigned yet', 'mdv-safety' ); ?></span></td>
+											<td><span class="ig-dash-status is-tone-muted"><?php esc_html_e( 'Pending', 'mdv-safety' ); ?></span></td>
+											<td>—</td>
+											<td>—</td>
 										</tr>
-									<?php endforeach;
+									<?php else :
+										foreach ( $course_ids as $cid ) :
+											$row = $prog[ intval( $cid ) ] ?? null;
+											$st  = mdv_dash_course_status( $row, $cid ); ?>
+											<tr>
+												<td class="ig-dash-person"><b><?php echo esc_html( $emp->display_name ); ?></b><span><?php echo esc_html( $emp->user_email ); ?></span></td>
+												<td><?php echo esc_html( get_the_title( $cid ) ); ?></td>
+												<td><span class="ig-dash-status is-tone-<?php echo esc_attr( $st[1] ); ?>"><?php echo esc_html( $st[0] ); ?></span></td>
+												<td><?php echo $row && null !== $row['quiz_score'] ? intval( $row['quiz_score'] ) . '%' : '—'; ?></td>
+												<td style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;"><?php echo esc_html( ( $row['certificate_code'] ?? '' ) ?: '—' ); ?></td>
+											</tr>
+										<?php endforeach;
+									endif;
 								endforeach; ?>
 								</tbody>
 							</table>
@@ -992,7 +1009,31 @@ function mdv_render_business_dashboard() {
 				</div>
 
 				<div class="ig-dash-panelset" data-dash-panel="billing" hidden>
-					<?php echo mdv_dash_panel_open( __( 'Billing & receipts', 'mdv-safety' ) ); ?>
+					<?php
+					$stripe_pk      = get_option( 'mdv_stripe_publishable_key', '' );
+					$stripe_ready   = ! empty( $stripe_pk ) && ! empty( get_option( 'mdv_stripe_secret_key', '' ) );
+					$billing_email  = $user->user_email;
+					?>
+					<?php echo mdv_dash_panel_open( __( 'Payment methods & Stripe billing', 'mdv-safety' ) ); ?>
+						<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+							<div>
+								<p style="margin:0 0 0.25rem;font-weight:700;color:var(--ig-navy);">
+									<?php echo $stripe_ready ? esc_html__( 'Stripe Card & Google Pay Active', 'mdv-safety' ) : esc_html__( 'Stripe Checkout (Sandbox / Ready for Keys)', 'mdv-safety' ); ?>
+								</p>
+								<p style="margin:0;font-size:0.85rem;color:var(--ig-muted-fg);">
+									<?php
+									/* translators: 1: billing email, 2: currency */
+									printf( esc_html__( 'Receipts and VAT invoices are sent automatically to %1$s (%2$s).', 'mdv-safety' ), esc_html( $billing_email ), esc_html( mdv_get_currency() ) );
+									?>
+								</p>
+							</div>
+							<a href="<?php echo esc_url( get_post_type_archive_link( 'hs_course' ) ?: home_url( '/courses/' ) ); ?>" class="mdv-btn mdv-btn-primary" style="font-size:0.85rem;">
+								<?php esc_html_e( 'Book & Pay for Team', 'mdv-safety' ); ?>
+							</a>
+						</div>
+					</section>
+
+					<?php echo mdv_dash_panel_open( __( 'Past invoices & fiscal receipts', 'mdv-safety' ) ); ?>
 					<?php if ( empty( $bookings ) ) : ?>
 						<p class="ig-dash-empty"><?php esc_html_e( 'No bookings yet.', 'mdv-safety' ); ?></p>
 					<?php else : ?>
@@ -1004,6 +1045,7 @@ function mdv_render_business_dashboard() {
 									<th><?php esc_html_e( 'Participants', 'mdv-safety' ); ?></th>
 									<th><?php esc_html_e( 'Date', 'mdv-safety' ); ?></th>
 									<th><?php esc_html_e( 'Total', 'mdv-safety' ); ?></th>
+									<th><?php esc_html_e( 'Invoice', 'mdv-safety' ); ?></th>
 								</tr></thead>
 								<tbody>
 								<?php foreach ( $bookings as $b ) :
@@ -1014,6 +1056,11 @@ function mdv_render_business_dashboard() {
 										<td><?php echo intval( $b['participants'] ); ?></td>
 										<td><?php echo esc_html( mysql2date( 'j M Y', $b['created_at'] ) ); ?></td>
 										<td style="font-variant-numeric:tabular-nums;"><?php echo esc_html( $sym . number_format_i18n( floatval( $b['total_amount'] ), 2 ) ); ?></td>
+										<td>
+											<button type="button" class="mdv-btn mdv-btn-outline" style="padding:0.35rem 0.75rem;font-size:0.75rem;" onclick="window.print()">
+												<?php esc_html_e( 'Print / PDF', 'mdv-safety' ); ?>
+											</button>
+										</td>
 									</tr>
 								<?php endforeach; ?>
 								</tbody>

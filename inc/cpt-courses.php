@@ -261,7 +261,7 @@ function mdv_render_course_card( $course_id ) {
 	$cta_text = array(
 		'face_to_face' => __( 'View Available Dates', 'mdv-safety' ),
 		'live_online'  => __( 'View Live Sessions', 'mdv-safety' ),
-		'pre_recorded' => __( 'Start Learning', 'mdv-safety' ),
+		'pre_recorded' => __( 'Coming Soon', 'mdv-safety' ),
 	);
 
 	$thumb_url = get_the_post_thumbnail_url( $course_id, 'medium_large' );
@@ -300,7 +300,7 @@ function mdv_render_course_card( $course_id ) {
 			<div class="mdv-course-meta">
 				<span class="ig-meta-item"><?php echo mdv_icon( 'clock' ); ?> <?php echo esc_html( $duration ); ?></span>
 				<?php if ( 'pre_recorded' === $format ) : ?>
-					<span class="ig-meta-item ig-meta-instant"><?php echo mdv_icon( 'zap' ); ?> <?php echo esc_html( $availability ); ?></span>
+					<span class="ig-meta-item" style="color:var(--ig-gold-deep);font-weight:600;"><?php echo mdv_icon( 'clock' ); ?> <?php esc_html_e( 'Coming Soon', 'mdv-safety' ); ?></span>
 				<?php else : ?>
 					<span class="ig-meta-item"><?php echo mdv_icon( 'users' ); ?> <?php echo esc_html( $availability ); ?></span>
 				<?php endif; ?>
@@ -313,9 +313,15 @@ function mdv_render_course_card( $course_id ) {
 						<strong class="mdv-price" style="font-size:0.95rem;"><?php esc_html_e( 'Price on request', 'mdv-safety' ); ?></strong>
 					<?php endif; ?>
 				</div>
-				<a href="<?php echo esc_url( get_permalink( $course_id ) ); ?>" class="mdv-btn mdv-btn-outline" style="padding:0.45rem 0.95rem;font-size:0.78rem;">
-					<?php echo esc_html( $cta_text[ $format ] ?? __( 'Book Course', 'mdv-safety' ) ); ?>
-				</a>
+				<?php if ( 'pre_recorded' === $format ) : ?>
+					<span class="mdv-btn mdv-btn-outline" style="padding:0.45rem 0.95rem;font-size:0.78rem;opacity:0.7;cursor:default;" aria-disabled="true">
+						<?php esc_html_e( 'Coming Soon', 'mdv-safety' ); ?>
+					</span>
+				<?php else : ?>
+					<a href="<?php echo esc_url( get_permalink( $course_id ) ); ?>" class="mdv-btn mdv-btn-outline" style="padding:0.45rem 0.95rem;font-size:0.78rem;">
+						<?php echo esc_html( $cta_text[ $format ] ?? __( 'Book Course', 'mdv-safety' ) ); ?>
+					</a>
+				<?php endif; ?>
 			</div>
 		</div>
 	</article>

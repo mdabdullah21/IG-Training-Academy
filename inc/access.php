@@ -123,3 +123,82 @@ function mdv_user_has_course_access( $course_id, $user_id = 0 ) {
 function mdv_sandbox_checkout_allowed() {
 	return current_user_can( 'manage_options' ) || ( defined( 'WP_DEBUG' ) && WP_DEBUG );
 }
+
+/**
+ * Render Captcha field (Cloudflare Turnstile if configured, otherwise signed Math + Honeypot).
+ */
+function mdv_render_captcha_field( $context = 'auth' ) {
+	$site_key = trim( (string) get_option( 'mdv_turnstile_site_key', '' ) );
+	$out      = '<div style="position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden;" aria-hidden="true"><label>Website<input type="text" name="mdv_hp" tabindex="-1" autocomplete="off" value=""></label></div>';
+
+	if ( '' !== $site_key && '' !== trim( (string) get_option( 'mdv_turnstile_secret_key', '' ) ) ) {
+		wp_enqueue_script( 'cf-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, true );
+		$out .= '<div class="cf-turnstile" data-sitekey="' . esc_attr( $site_key ) . '" style="margin:0.5rem 0 0.9rem;"></div>';
+		return $out;
+	}
+
+	$a     = wp_rand( 2, 9 );
+	$b     = wp_rand( 1, 9 );
+	$exp   = time() + 1800;
+	$sig   = wp_hash( $context . '|' . ( $a + $b ) . '|' . $exp );
+	$token = base64_encode( $exp . '|' . $sig );
+
+	$out .= '<div style="margin:0.5rem 0 0.9rem;">'
+		. '<label class="mdv-label" style="margin-bottom:0;">'
+		/* translators: 1: first number, 2: second number */
+		. esc_html( sprintf( __( 'Security check: What is %1$d + %2$d?', 'mdv-safety' ), $a, $b ) )
+		. '<input type="number" name="mdv_captcha_answer" required class="mdv-input" inputmode="numeric" autocomplete="off" placeholder="' . esc_attr__( 'Enter answer', 'mdv-safety' ) . '">'
+		. '</label>'
+		. '<input type="hidden" name="mdv_captcha_token" value="' . esc_attr( $token ) . '">'
+		. '<input type="hidden" name="mdv_captcha_ctx" value="' . esc_attr( $context ) . '">'
+		. '</div>';
+	return $out;
+}
+
+/**
+ * Verify Captcha submission (Turnstile or signed Math + Honeypot).
+ */
+function mdv_verify_captcha_submission( $params ) {
+	if ( ! empty( $params['mdv_hp'] ) ) {
+		return false;
+	}
+
+	$secret_key = trim( (string) get_option( 'mdv_turnstile_secret_key', '' ) );
+	$site_key   = trim( (string) get_option( 'mdv_turnstile_site_key', '' ) );
+	if ( '' !== $site_key && '' !== $secret_key ) {
+		$token = sanitize_text_field( (string) ( $params['cf-turnstile-response'] ?? '' ) );
+		if ( '' === $token ) {
+			return false;
+		}
+		$res = wp_remote_post( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array(
+			'body'    => array(
+				'secret'   => $secret_key,
+				'response' => $token,
+				'remoteip' => function_exists( 'mdv_client_ip' ) ? mdv_client_ip() : '',
+			),
+			'timeout' => 10,
+		) );
+		if ( is_wp_error( $res ) ) {
+			return false;
+		}
+		$body = json_decode( wp_remote_retrieve_body( $res ), true );
+		return ! empty( $body['success'] );
+	}
+
+	$raw_token = (string) ( $params['mdv_captcha_token'] ?? '' );
+	$answer    = trim( (string) ( $params['mdv_captcha_answer'] ?? '' ) );
+	$ctx       = sanitize_key( (string) ( $params['mdv_captcha_ctx'] ?? 'auth' ) );
+	if ( '' === $raw_token || '' === $answer ) {
+		return false;
+	}
+	$decoded = base64_decode( $raw_token, true );
+	if ( ! $decoded || false === strpos( $decoded, '|' ) ) {
+		return false;
+	}
+	list( $exp, $sig ) = explode( '|', $decoded, 2 );
+	if ( intval( $exp ) < time() ) {
+		return false;
+	}
+	$expected_sig = wp_hash( $ctx . '|' . intval( $answer ) . '|' . intval( $exp ) );
+	return hash_equals( $expected_sig, $sig );
+}

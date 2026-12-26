@@ -26,6 +26,7 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 	$about_url    = home_url( '/about/' );
 	$contact_url  = home_url( '/contact/' );
 	$login_url    = home_url( '/login/' );
+	$portal_url   = is_user_logged_in() && function_exists( 'mdv_account_url_for_user' ) ? mdv_account_url_for_user( wp_get_current_user() ) : $login_url;
 	?>
 	<header class="mdv-site-header" id="mdv-site-header">
 		<div class="mdv-container mdv-header-inner">
@@ -62,7 +63,7 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 			</nav>
 
 			<div class="mdv-header-actions">
-				<a href="<?php echo esc_url( is_user_logged_in() ? $business_url : $login_url ); ?>" class="mdv-btn mdv-btn-outline">
+				<a href="<?php echo esc_url( $portal_url ); ?>" class="mdv-btn mdv-btn-outline">
 					<?php echo is_user_logged_in() ? esc_html__( 'Portal', 'mdv-safety' ) : esc_html__( 'Login', 'mdv-safety' ); ?>
 				</a>
 				<a href="<?php echo esc_url( $courses_url ); ?>" class="mdv-btn mdv-btn-primary">
@@ -100,7 +101,7 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 				<?php
 			}
 			?>
-			<a href="<?php echo esc_url( is_user_logged_in() ? $business_url : $login_url ); ?>" class="mdv-btn mdv-btn-outline" style="width:100%;">
+			<a href="<?php echo esc_url( $portal_url ); ?>" class="mdv-btn mdv-btn-outline" style="width:100%;">
 				<?php echo is_user_logged_in() ? esc_html__( 'Portal', 'mdv-safety' ) : esc_html__( 'Login', 'mdv-safety' ); ?>
 			</a>
 		</div>

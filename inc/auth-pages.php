@@ -100,6 +100,10 @@ add_action( 'template_redirect', function() {
 	}
 
 	if ( 'login' === $do ) {
+		if ( function_exists( 'mdv_verify_captcha_submission' ) && ! mdv_verify_captcha_submission( $_POST ) ) {
+			mdv_auth_notice( 'error', __( 'Please complete the security check correctly.', 'mdv-safety' ) );
+			return;
+		}
 		$login = sanitize_text_field( wp_unslash( $_POST['log'] ?? '' ) );
 		$user  = wp_signon( array(
 			'user_login'    => $login,
@@ -184,6 +188,7 @@ function mdv_auth_login_form_html() {
 			<label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;"><input type="checkbox" name="rememberme" value="1"> <?php esc_html_e( 'Remember me', 'mdv-safety' ); ?></label>
 			<a href="<?php echo esc_url( mdv_login_page_url( array( 'view' => 'forgot' ) ) ); ?>" style="color:var(--ig-primary, #0d1b4c);font-weight:600;"><?php esc_html_e( 'Forgot password?', 'mdv-safety' ); ?></a>
 		</div>
+		<?php echo function_exists( 'mdv_render_captcha_field' ) ? mdv_render_captcha_field( 'login' ) : ''; ?>
 		<button type="submit" class="mdv-btn mdv-btn-primary" style="width:100%;"><?php esc_html_e( 'Sign in', 'mdv-safety' ); ?></button>
 	</form>
 	<?php

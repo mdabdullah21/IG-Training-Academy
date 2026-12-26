@@ -236,7 +236,14 @@ while ( have_posts() ) :
 							</div>
 						</div>
 
-						<?php if ( $has_price ) : ?>
+						<?php if ( 'pre_recorded' === $format ) : ?>
+						<button type="button" class="mdv-btn mdv-btn-outline" style="width:100%;opacity:0.75;cursor:not-allowed;" disabled>
+							<?php esc_html_e( 'Coming Soon', 'mdv-safety' ); ?>
+						</button>
+						<p style="font-size:0.78rem;color:var(--ig-muted-fg);text-align:center;margin:0.65rem 0 0;">
+							<?php esc_html_e( 'Pre-recorded self-paced courses are coming soon.', 'mdv-safety' ); ?>
+						</p>
+						<?php elseif ( $has_price ) : ?>
 						<button
 							type="button"
 							id="ig-book-now-btn"

@@ -2195,3 +2195,16 @@ img, video, iframe, svg { max-width: 100%; }
 .mdv-ai-msg.is-typing span{width:6px;height:6px;border-radius:50%;background:var(--ig-muted-fg);animation:igdot 1s infinite ease-in-out}
 .mdv-ai-msg.is-typing span:nth-child(2){animation-delay:.15s}.mdv-ai-msg.is-typing span:nth-child(3){animation-delay:.3s}
 @keyframes igdot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+/* Header: menu exactly centred between logo and buttons (desktop). */
+@media (min-width: 960px) {
+  .mdv-header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .mdv-header-inner > .mdv-brand { justify-self: start; }
+  .mdv-header-inner > .mdv-nav { justify-self: center; }
+  .mdv-header-inner > .mdv-header-actions { justify-self: end; }
+  .mdv-header-inner > .mdv-mobile-toggle { display: none !important; }
+}
+
+/* Footer logo: centred in its white card with even spacing. */
+.ig-footer-logo-card { display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.25rem; line-height: 0; }
+.ig-footer-logo-card img, .ig-footer-logo-card svg { display: block; margin: 0 auto; }

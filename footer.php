@@ -71,10 +71,11 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 
 			<div class="mdv-footer-bottom">
 				<span>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php esc_html_e( 'I&G Training Academy. Initiative to Grow.', 'mdv-safety' ); ?></span>
-				<span style="display:flex;gap:1.25rem;">
+				<span style="display:flex;gap:1.25rem;flex-wrap:wrap;">
 					<a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>"><?php esc_html_e( 'Privacy', 'mdv-safety' ); ?></a>
 					<a href="<?php echo esc_url( home_url( '/terms/' ) ); ?>"><?php esc_html_e( 'Terms', 'mdv-safety' ); ?></a>
 					<a href="<?php echo esc_url( home_url( '/cookies/' ) ); ?>"><?php esc_html_e( 'Cookies', 'mdv-safety' ); ?></a>
+					<a href="https://wearemdv.com" target="_blank" rel="noopener"><?php esc_html_e( 'Crafted by MDV', 'mdv-safety' ); ?></a>
 				</span>
 			</div>
 		</div>

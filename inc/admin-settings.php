@@ -110,6 +110,7 @@ function mdv_render_admin_settings_page() {
 
 		$plain_keys = array(
 			'mdv_stripe_publishable_key',
+			'mdv_turnstile_site_key',
 			'mdv_company_legal_name',
 			'mdv_company_vat',
 			'mdv_whatsapp_number',
@@ -121,7 +122,7 @@ function mdv_render_admin_settings_page() {
 		}
 
 		// Secret keys are only updated when a new non-empty value is submitted (never echoed in HTML).
-		foreach ( array( 'mdv_stripe_secret_key', 'mdv_stripe_webhook_secret', 'mdv_gemini_api_key' ) as $secret_key ) {
+		foreach ( array( 'mdv_stripe_secret_key', 'mdv_stripe_webhook_secret', 'mdv_gemini_api_key', 'mdv_turnstile_secret_key' ) as $secret_key ) {
 			if ( isset( $_POST[ $secret_key ] ) ) {
 				$val = trim( sanitize_text_field( wp_unslash( $_POST[ $secret_key ] ) ) );
 				if ( '' !== $val ) {
@@ -135,6 +136,7 @@ function mdv_render_admin_settings_page() {
 
 	$has_stripe_sk = ! empty( get_option( 'mdv_stripe_secret_key', '' ) );
 	$has_gemini    = ! empty( get_option( 'mdv_gemini_api_key', '' ) );
+	$has_turnstile = ! empty( get_option( 'mdv_turnstile_secret_key', '' ) );
 	$has_whsec     = ! empty( get_option( 'mdv_stripe_webhook_secret', '' ) );
 	$currency      = get_option( 'mdv_currency', 'EUR' );
 	?>
@@ -186,6 +188,14 @@ function mdv_render_admin_settings_page() {
 					<td>
 						<input type="password" name="mdv_gemini_api_key" value="" autocomplete="new-password" placeholder="<?php echo $has_gemini ? esc_attr__( 'Saved (enter new key to replace)', 'mdv-safety' ) : 'AIza...'; ?>" class="regular-text">
 					</td>
+				</tr>
+				<tr>
+					<th>Cloudflare Turnstile Site Key (Optional)</th>
+					<td><input type="text" name="mdv_turnstile_site_key" value="<?php echo esc_attr( get_option( 'mdv_turnstile_site_key', '' ) ); ?>" placeholder="0x4AAA..." class="regular-text"></td>
+				</tr>
+				<tr>
+					<th>Cloudflare Turnstile Secret Key (Optional)</th>
+					<td><input type="password" name="mdv_turnstile_secret_key" value="" autocomplete="new-password" placeholder="<?php echo $has_turnstile ? esc_attr__( 'Saved (enter new key to replace)', 'mdv-safety' ) : '0x4AAA...'; ?>" class="regular-text"></td>
 				</tr>
 			</table>
 			<p><button type="submit" name="mdv_save_settings" class="button button-primary"><?php esc_html_e( 'Save Platform Settings', 'mdv-safety' ); ?></button></p>

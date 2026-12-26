@@ -205,7 +205,7 @@ function mdv_render_business_portal( $args = array() ) {
 		<div class="mdv-container">
 			<div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:2.5rem;">
 				<a href="<?php echo esc_url( $is_logged_in ? mdv_account_url_for_user( $current_user ) : add_query_arg( 'tab', 'business', home_url( '/login/' ) ) ); ?>" class="mdv-btn mdv-btn-primary"><?php echo esc_html( $a['cta1_text'] ); ?></a>
-				<a href="<?php echo esc_url( home_url( '/business/' ) ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta2_text'] ); ?></a>
+				<a href="<?php echo esc_url( $is_logged_in ? home_url( '/business/' ) : '#mdv-portal-preview' ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta2_text'] ); ?></a>
 				<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="mdv-btn mdv-btn-outline"><?php echo esc_html( $a['cta3_text'] ); ?></a>
 			</div>
 			<div class="ig-why-grid" style="gap:1.25rem;">
@@ -219,6 +219,43 @@ function mdv_render_business_portal( $args = array() ) {
 			</div>
 		</div>
 	</section>
+
+	<?php if ( ! $is_logged_in ) : ?>
+		<section class="ig-section ig-section-secondary" id="mdv-portal-preview" style="padding:3rem 0;">
+			<div class="mdv-container">
+				<div class="ig-section-header" style="margin-bottom:1.5rem;">
+					<p class="ig-eyebrow"><?php esc_html_e( 'LIVE PORTAL PREVIEW', 'mdv-safety' ); ?></p>
+					<h2 class="ig-section-title" style="font-size:clamp(1.5rem,2.5vw,2rem);"><?php esc_html_e( 'Inside the Business Manager Dashboard', 'mdv-safety' ); ?></h2>
+					<p class="ig-section-sub"><?php esc_html_e( 'Preview how your team directory, course assignments, compliance progress, and VAT receipts appear once signed in.', 'mdv-safety' ); ?></p>
+				</div>
+				<div class="ig-team-card">
+					<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+						<strong style="font-size:1rem;color:var(--ig-navy);"><?php esc_html_e( 'Sample Company — Team Overview', 'mdv-safety' ); ?></strong>
+						<span class="ig-compliant-pill"><?php esc_html_e( '82% compliant', 'mdv-safety' ); ?></span>
+					</div>
+					<div class="ig-kpi-trio">
+						<div class="ig-kpi-box"><strong>24</strong><span><?php esc_html_e( 'Employees', 'mdv-safety' ); ?></span></div>
+						<div class="ig-kpi-box"><strong>11</strong><span><?php esc_html_e( 'In progress', 'mdv-safety' ); ?></span></div>
+						<div class="ig-kpi-box"><strong>3</strong><span><?php esc_html_e( 'Need attention', 'mdv-safety' ); ?></span></div>
+					</div>
+					<div class="ig-team-rows">
+						<div class="ig-team-row">
+							<div class="ig-team-person"><span class="ig-avatar-circle">SK</span><div><strong style="font-size:0.875rem;color:var(--ig-navy);display:block;">Sarah Khan</strong><span style="font-size:0.75rem;color:var(--ig-muted-fg);">Fire Safety Awareness</span></div></div>
+							<div class="ig-progress-inline"><div class="ig-mini-track"><div class="ig-mini-fill is-complete" style="width:100%;"></div></div><span style="font-size:0.78rem;font-weight:700;color:var(--ig-navy);">100%</span></div>
+						</div>
+						<div class="ig-team-row">
+							<div class="ig-team-person"><span class="ig-avatar-circle">JP</span><div><strong style="font-size:0.875rem;color:var(--ig-navy);display:block;">James Patel</strong><span style="font-size:0.75rem;color:var(--ig-muted-fg);">Emergency First Aid at Work</span></div></div>
+							<div class="ig-progress-inline"><div class="ig-mini-track"><div class="ig-mini-fill" style="width:60%;"></div></div><span style="font-size:0.78rem;font-weight:700;color:var(--ig-navy);">60%</span></div>
+						</div>
+						<div class="ig-team-row">
+							<div class="ig-team-person"><span class="ig-avatar-circle">AD</span><div><strong style="font-size:0.875rem;color:var(--ig-navy);display:block;">Amira Doyle</strong><span style="font-size:0.75rem;color:var(--ig-muted-fg);">Risk Assessment Essentials</span></div></div>
+							<div class="ig-progress-inline"><div class="ig-mini-track"><div class="ig-mini-fill" style="width:25%;"></div></div><span style="font-size:0.78rem;font-weight:700;color:var(--ig-navy);">25%</span></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	<?php endif; ?>
 
 	<?php
 	return ob_get_clean();
@@ -615,6 +652,9 @@ function mdv_render_why_academy( $args = array() ) {
 add_shortcode( 'mdv_why_academy', function() { return mdv_render_why_academy(); } );
 
 function mdv_render_testimonials_logos( $args = array() ) {
+	if ( ! apply_filters( 'mdv_show_testimonials_logos', false ) ) {
+		return '';
+	}
 	$a = wp_parse_args( $args, array(
 		'slides' => array(
 			array(
@@ -702,7 +742,7 @@ function mdv_render_faq_accordion( $args = array() ) {
 				<p class="ig-eyebrow"><?php echo esc_html( $a['kicker'] ); ?></p>
 				<h2 class="ig-section-title"><?php echo esc_html( $a['title'] ); ?></h2>
 			</div>
-			<div class="ig-faq-group">
+			<div class="ig-faq-group" style="max-width:100%;">
 				<?php foreach ( $a['faqs'] as $idx => $f ) : ?>
 					<details class="ig-faq-item" <?php echo 0 === $idx ? 'open' : ''; ?>>
 						<summary class="ig-faq-summary">
@@ -1190,7 +1230,7 @@ function mdv_render_faqs_page( $args = array() ) {
 	</section>
 	<section class="ig-section">
 		<div class="mdv-container">
-			<div class="ig-faq-group">
+			<div class="ig-faq-group" style="max-width:100%;">
 				<?php foreach ( $a['faqs'] as $idx => $f ) : ?>
 					<details class="ig-faq-item" <?php echo 0 === $idx ? 'open' : ''; ?>>
 						<summary class="ig-faq-summary"><span><?php echo esc_html( $f['q'] ?? '' ); ?></span><?php echo mdv_icon( 'chevron-down' ); ?></summary>
@@ -1253,6 +1293,7 @@ function mdv_render_login_page( $args = array() ) {
 						<label class="mdv-label"><?php esc_html_e( 'Password', 'mdv-safety' ); ?>
 							<input type="password" name="password" required class="mdv-input" minlength="8">
 						</label>
+						<?php echo function_exists( 'mdv_render_captcha_field' ) ? mdv_render_captcha_field( 'register_student' ) : ''; ?>
 						<button type="submit" class="mdv-btn mdv-btn-primary" style="width:100%;"><?php esc_html_e( 'Create Learner Account', 'mdv-safety' ); ?></button>
 					</form>
 				</div>
@@ -1271,6 +1312,7 @@ function mdv_render_login_page( $args = array() ) {
 						<label class="mdv-label"><?php esc_html_e( 'Password', 'mdv-safety' ); ?>
 							<input type="password" name="password" required class="mdv-input" minlength="8">
 						</label>
+						<?php echo function_exists( 'mdv_render_captcha_field' ) ? mdv_render_captcha_field( 'register_business' ) : ''; ?>
 						<button type="submit" class="mdv-btn mdv-btn-primary" style="width:100%;"><?php esc_html_e( 'Create Business Account', 'mdv-safety' ); ?></button>
 					</form>
 				</div>
