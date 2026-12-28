@@ -481,6 +481,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  height: 100%;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -2167,9 +2168,11 @@ img, video, iframe, svg { max-width: 100%; }
 
 /* Related courses: each card at least ~17rem wide, so text and buttons never get cut off. */
 .ig-related-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) !important; }
-/* Course card footer: price and button wrap onto two lines instead of the button being cut. */
-.mdv-course-footer { flex-wrap: wrap; gap: 0.6rem; }
-.mdv-course-footer .mdv-btn { white-space: nowrap; flex-shrink: 0; }
+/* Course card footer: keep price and button cleanly aligned on one line across all cards. */
+.mdv-course-meta { margin-top: auto; padding-top: 1rem; }
+.mdv-course-footer { flex-wrap: nowrap; gap: 0.5rem; margin-top: 0; }
+.mdv-course-footer > div:first-child { white-space: nowrap; flex-shrink: 0; }
+.mdv-course-footer .mdv-btn { white-space: nowrap; flex-shrink: 0; padding: 0.42rem 0.78rem !important; font-size: 0.75rem !important; }
 
 /* Quantity stepper:  −  2  +  */
 .ig-stepper { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--ig-border); border-radius: 9999px; background: var(--ig-bg, #fff); }
